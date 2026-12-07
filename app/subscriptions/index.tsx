@@ -1,132 +1,55 @@
-import { Button, Screen } from "@/components/ui";
-import {
-  PLUS_BENEFITS,
-  getRevenueCatApiKey,
-} from "@/features/subscriptions/config";
-import { usePurchases } from "@/features/subscriptions/PurchasesProvider";
+import { Button, Screen, SoftCard } from "@/components/ui";
 import { colors, fonts } from "@/theme";
-import { Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Text } from "react-native";
 
+/**
+ * Morrow is intentionally free — no subscriptions or paywalls.
+ * This route remains only so old links do not crash; it never sells entitlements.
+ */
 export default function SubscriptionsScreen() {
-  const { configured, loading, isPlus, error, refresh } = usePurchases();
-  const keyPresent = Boolean(getRevenueCatApiKey());
+  const router = useRouter();
 
   return (
     <Screen scroll>
       <Text
-        className="mb-2"
         style={{
+          marginTop: 16,
+          marginBottom: 12,
           color: colors.deepCharcoalPlum,
           fontFamily: fonts.brand,
           fontSize: 28,
         }}
       >
-        Morrow Plus
+        Morrow is free
       </Text>
-      <Text
-        className="mb-5"
-        style={{
-          color: colors.deepCharcoalPlum,
-          fontFamily: fonts.body,
-          fontSize: 14,
-          lineHeight: 21,
-          opacity: 0.85,
-        }}
-      >
-        Optional support for soft extras. Never pay-to-win XP, coins, or streak
-        protection. Core planner and wellness stay free.
-      </Text>
-
-      <View
-        className="mb-5 rounded-3xl p-4"
-        style={{ backgroundColor: colors.softSand }}
-      >
+      <SoftCard elevated>
         <Text
-          style={{
-            color: colors.deepCharcoalPlum,
-            fontFamily: fonts.bodySemibold,
-            fontSize: 15,
-          }}
-        >
-          Status:{" "}
-          {!keyPresent
-            ? "Subscriptions disabled (no API key)"
-            : loading
-              ? "Checking…"
-              : isPlus
-                ? "Plus active"
-                : configured
-                  ? "Not subscribed"
-                  : "SDK not configured"}
-        </Text>
-        {error ? (
-          <Text
-            className="mt-2"
-            style={{
-              color: colors.softTerracotta,
-              fontFamily: fonts.body,
-              fontSize: 13,
-            }}
-          >
-            {error}
-          </Text>
-        ) : null}
-      </View>
-
-      {PLUS_BENEFITS.map((benefit) => (
-        <Text
-          key={benefit}
-          className="mb-2"
           style={{
             color: colors.deepCharcoalPlum,
             fontFamily: fonts.body,
-            fontSize: 14,
-            lineHeight: 20,
+            fontSize: 15,
+            lineHeight: 22,
           }}
         >
-          · {benefit}
+          There are no subscriptions, premium tiers, or pay-to-win unlocks.
+          Coins are earned from real effort (habits, focus, goals) and spent on
+          cosmetics in the nest shop. AI companion features are not gated behind
+          a paywall.
         </Text>
-      ))}
-
-      <View className="mt-5 gap-3">
-        {keyPresent ? (
-          <>
-            <Button title="Refresh entitlement" onPress={() => refresh()} />
-            <Button
-              title="Open store offerings"
-              variant="secondary"
-              onPress={async () => {
-                try {
-                  const Purchases = (await import("react-native-purchases"))
-                    .default;
-                  const offerings = await Purchases.getOfferings();
-                  const pkg = offerings.current?.availablePackages?.[0];
-                  if (!pkg) {
-                    // Honest empty state when catalog not set up
-                    return;
-                  }
-                  await Purchases.purchasePackage(pkg);
-                  await refresh();
-                } catch {
-                  // User cancel or store error — stay calm
-                }
-              }}
-            />
-          </>
-        ) : (
-          <Text
-            style={{
-              color: colors.mistyBlue,
-              fontFamily: fonts.body,
-              fontSize: 13,
-              lineHeight: 19,
-            }}
-          >
-            Set EXPO_PUBLIC_REVENUECAT_API_KEY to enable purchases. Until then
-            this screen stays informative only.
-          </Text>
-        )}
-      </View>
+      </SoftCard>
+      <Button
+        title="Back"
+        variant="secondary"
+        style={{ marginTop: 20 }}
+        onPress={() => router.back()}
+      />
+      <Button
+        title="Open earn-only shop"
+        variant="ghost"
+        style={{ marginTop: 10 }}
+        onPress={() => router.push("/shop")}
+      />
     </Screen>
   );
 }

@@ -50,3 +50,6 @@ yarn-error.*
 *.apk
 *.aab
 /dist-apk/
+
+eas-build-status.json
+

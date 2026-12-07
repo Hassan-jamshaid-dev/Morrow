@@ -130,11 +130,6 @@ export default function SettingsScreen() {
           onPress={() => router.push("/companion/memories")}
         />
         <Button
-          title="Subscriptions"
-          variant="ghost"
-          onPress={() => router.push("/subscriptions")}
-        />
-        <Button
           title="Switch companion"
           variant="ghost"
           onPress={() => router.push("/companions")}

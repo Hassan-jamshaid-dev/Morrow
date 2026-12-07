@@ -6,6 +6,8 @@ Morrow is a personal growth adventure: you show up for goals, habits, and focus;
 
 > A little better every day — never punished for the days you need rest.
 
+**Morrow is free.** No subscriptions, no premium tiers, no pay-to-win. Soft Terracotta coin rewards come from effort; the shop spends earned coins on cosmetics only.
+
 ---
 
 ## Table of contents
@@ -149,9 +151,9 @@ Typography: **Fraunces** (brand / headings) + **Nunito** (body). Tokens live in 
 - Notifications sync; privacy screen.
 - Export own data RPC; account deletion via `delete-account` Edge Function (service role).
 
-### Subscriptions (optional)
+### Free app — no subscriptions
 
-- RevenueCat scaffolding (`/subscriptions`); disabled when no public SDK key.
+Morrow is **not** subscription-based. There is no RevenueCat paywall, no “Plus” tier, and no paid XP. Cosmetics use **earned coins** only. Any `/subscriptions` route is a static “Morrow is free” notice for old links.
 
 ---
 
@@ -194,7 +196,6 @@ flowchart TD
   Companion --> Companions[/companions/]
 
   Profile --> Settings[/settings/]
-  Profile --> Subs[/subscriptions/]
   Profile --> Events[/events/]
 ```
 
@@ -209,7 +210,7 @@ morrow://
     ├── Planner ───────► tasks, subjects, habits, focus, study-plan, groups, challenges
     ├── Wellness ──────► check-in, journal, breathe, history
     ├── Companion ─────► chat, history, memories, companions
-    └── Profile ───────► settings, privacy, notifications, subscriptions, events
+    └── Profile ───────► settings, privacy, notifications, events, shop
 ```
 
 ---
@@ -271,7 +272,7 @@ Same idempotency key → `duplicate: true`, no second pay. Covered by `tests/rew
 | Motion | Reanimated 4; reduce-motion respected |
 | Backend | Supabase Auth, Postgres, RLS, RPCs |
 | AI | Supabase Edge Functions + OpenAI (server-only) |
-| Purchases | RevenueCat optional (`react-native-purchases`) |
+| Monetization | **None** — free app; earn-only coin shop (no subscriptions) |
 | Notifications | `expo-notifications` |
 | Voice | `expo-speech`, `expo-speech-recognition` |
 
@@ -351,7 +352,7 @@ Morrow/
 
 ### `src/features/` (selected)
 
-`auth`, `onboarding`, `profile`, `planner`, `habits`, `focus`, `goals`, `progress`, `progression`, `shop`, `companion`, `companions`, `chat`, `wellness`, `world`, `achievements`, `challenges`, `home`, `offline`, `notifications`, `studyPlan`, `groups`, `seasonal`, `subscriptions`, `voice`, `account`.
+`auth`, `onboarding`, `profile`, `planner`, `habits`, `focus`, `goals`, `progress`, `progression`, `shop`, `companion`, `companions`, `chat`, `wellness`, `world`, `achievements`, `challenges`, `home`, `offline`, `notifications`, `studyPlan`, `groups`, `seasonal`, `voice`, `account` (plus a no-op `subscriptions` stub folder that never sells entitlements).
 
 ---
 
@@ -384,11 +385,7 @@ Set:
 - `EXPO_PUBLIC_SUPABASE_URL`
 - `EXPO_PUBLIC_SUPABASE_ANON_KEY` (**anon / publishable only**)
 
-Optional:
-
-- `EXPO_PUBLIC_REVENUECAT_API_KEY`
-
-**Never** put the service-role key or `OPENAI_API_KEY` in the app `.env`.
+**Never** put the service-role key or `OPENAI_API_KEY` in the app `.env`. No subscription / RevenueCat keys are used.
 
 ### 3. Database
 
@@ -572,6 +569,15 @@ Useful in CI; does **not** produce a sideloadable APK by itself.
 ## Licence
 
 This repository currently includes the Expo template MIT licence text in `LICENSE`. Product branding and Morrow-specific assets should be treated according to your project ownership when you publish.
+
+---
+
+## Free forever product stance
+
+- **No subscriptions, no IAP paywalls, no pay-to-win.**
+- Shop cosmetics cost **earned coins** from habits, focus, and goals (server ledger).
+- Companion AI is not gated behind payment; any rate limits belong server-side only.
+- XP and levels cannot be bought.
 
 ---
 

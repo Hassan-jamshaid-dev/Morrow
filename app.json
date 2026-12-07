@@ -31,13 +31,23 @@
               "scheme": "morrow"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
+      ],
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.morrow.app"
+      "bundleIdentifier": "com.morrow.app",
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Allow Morrow to turn speech into text on your device.",
+        "NSMicrophoneUsageDescription": "Allow Morrow to use the microphone for optional voice messages."
+      }
     },
     "web": {
       "bundler": "metro",
@@ -71,9 +81,15 @@
     },
     "extra": {
       "router": {
-        "origin": false
+        "origin": false,
+        "asyncRoutes": {
+          "web": true
+        }
       },
-      "revenueCatApiKey": ""
-    }
+      "eas": {
+        "projectId": "9fb5b701-6154-419d-9485-03afed5b6d57"
+      }
+    },
+    "owner": "hassan_jams.shaid"
   }
 }

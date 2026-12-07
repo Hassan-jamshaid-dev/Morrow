@@ -1,7 +1,6 @@
 import { AuthProvider } from "@/features/auth/AuthProvider";
 import { NetSync } from "@/features/offline/NetSync";
 import { ProgressionHost } from "@/features/progression/ProgressionHost";
-import { PurchasesProvider } from "@/features/subscriptions/PurchasesProvider";
 import { writeJson, readJson } from "@/lib/storage";
 import {
   QueryClient,
@@ -76,14 +75,12 @@ export function AppProviders({ children }: AppProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <NetSync />
-      <PurchasesProvider>
-        <AuthProvider>
-          <View style={{ flex: 1 }}>
-            {children}
-            <ProgressionHost />
-          </View>
-        </AuthProvider>
-      </PurchasesProvider>
+      <AuthProvider>
+        <View style={{ flex: 1 }}>
+          {children}
+          <ProgressionHost />
+        </View>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
