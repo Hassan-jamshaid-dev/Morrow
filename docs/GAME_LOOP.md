@@ -4,9 +4,11 @@ Personal growth adventure: **effort → server reward once → UI reacts**. Mood
 
 ## Source of truth
 
-FastAPI operations (`complete_goal`, `complete_habit`, `finish_focus_session`, `purchase_shop_item`, `award_activity_reward`) own XP, coins, level, achievements, and world unlocks. The client **never invents balances**.
+FastAPI operations for habits, goals, focus finish, shop purchase, task completion, and `/api/rewards/award` own XP, coins, and level on `player_progress`. The client **never invents balances**.
 
-Idempotency keys prevent double pay. Duplicate RPC responses surface as “Already counted” (`tier: none` / micro).
+Achievement evaluation and world unlock side effects still have mobile UI / client mappings; they are not fully mounted on the current FastAPI + Alembic schema — see the root README roadmap.
+
+Idempotency keys prevent double pay. Duplicate responses surface as “Already counted” (`tier: none` / micro).
 
 ## Client pipeline
 

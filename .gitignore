@@ -55,3 +55,10 @@ eas-build-status.json
 eas-err.json
 raw-eas.json
 
+# Python / backend local artifacts (also covered under backend/.gitignore)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
