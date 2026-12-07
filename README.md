@@ -502,38 +502,43 @@ Manual device checklist: [`docs/DEVICE_PASS.md`](docs/DEVICE_PASS.md) (restart, 
 
 ## Building an APK
 
-`eas.json` defines:
+**Preferred: GitHub Actions + Gradle (not Expo EAS cloud builds).**
 
-- **development** — dev client, `android.buildType: apk`
-- **preview** — internal distribution APK (recommended for sideload testing)
-- **production** — Play Store **app-bundle** (AAB)
+Workflow: [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml)
 
-### EAS cloud (preferred)
+- Triggers: `workflow_dispatch` and pushes to `main` / `development`
+- Steps: Node 20 → JDK 17 → Android SDK → `npm ci` → `npx expo prebuild --platform android` → `./gradlew assembleRelease` (falls back to `assembleDebug` if needed)
+- Uploads artifact **`morrow-android-apk`** (file `morrow-android.apk`)
+- CI uses an ephemeral test keystore — **for sideload / QA only, not Play Store**
+
+### Download from Actions
+
+1. Open [Actions](https://github.com/Hassan-jamshaid-dev/Morrow/actions) → workflow **Android APK**
+2. Open the latest successful run
+3. Artifacts → download **morrow-android-apk**
+4. Unzip and install `morrow-android.apk` (allow unknown sources)
+
+Manual trigger:
 
 ```bash
-npm install
-npx eas-cli login          # if needed
-npx eas-cli build:configure  # links Expo project / projectId into app.json when missing
-npx eas-cli build -p android --profile preview
+gh workflow run android-apk.yml --ref development
+gh run watch
 ```
 
-When the build finishes, EAS prints a **download URL** for the APK. Install via browser on device (allow unknown sources) or `adb install path/to.apk`.
+Optional repo secrets for a real backend embed: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Without them, placeholders are used so the APK still builds.
 
-### Local Gradle (fallback)
+### Local Gradle
 
-Requires Android SDK / JDK. Continuous Native Generation means `android/` is generated:
+Requires Android SDK / JDK. `android/` is gitignored (Continuous Native Generation):
 
 ```bash
 npx expo prebuild --platform android
 cd android
-.\gradlew.bat assembleRelease
+.\gradlew.bat assembleRelease   # Windows
+# ./gradlew assembleRelease     # macOS/Linux
 ```
 
-APK typically lands at:
-
-`android/app/build/outputs/apk/release/app-release.apk`
-
-Note: `/android` is gitignored; regenerate with prebuild as needed.
+APK path: `android/app/build/outputs/apk/release/*.apk`
 
 ### Expo export (JS bundle sanity, not an installable APK)
 
@@ -541,7 +546,7 @@ Note: `/android` is gitignored; regenerate with prebuild as needed.
 npx expo export --platform android
 ```
 
-Useful in CI; does **not** produce a sideloadable APK by itself.
+Useful for type/bundle checks; does **not** produce a sideloadable APK.
 
 ---
 
@@ -562,7 +567,7 @@ Useful in CI; does **not** produce a sideloadable APK by itself.
 | [`docs/GAME_LOOP.md`](docs/GAME_LOOP.md) | Progression pipeline, celebration tiers |
 | [`docs/UI_MOTION.md`](docs/UI_MOTION.md) | Motion tokens, reduced motion, owl states |
 | [`docs/DEVICE_PASS.md`](docs/DEVICE_PASS.md) | Manual Android QA checklist |
-| [`AGENTS.md`](AGENTS.md) | Conventions for coding agents (Expo SDK docs, Router, EAS) |
+| [`AGENTS.md`](AGENTS.md) | Conventions for coding agents (Expo SDK docs, Router, CI) |
 
 ---
 
