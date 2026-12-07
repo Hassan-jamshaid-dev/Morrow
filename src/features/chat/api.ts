@@ -56,7 +56,17 @@ export async function sendCompanionChat(input: {
   message: string;
   conversationId?: string | null;
 }) {
-  const { data, error } = await supabase.functions.invoke("companion-chat", {
+  type ChatResponse = {
+    conversation_id: string;
+    user_message: Message;
+    assistant_message: Message;
+    proposed_memory: { id: string; content: string } | null;
+    safety: { distress: boolean; refuse_harmful: boolean };
+    xp_awarded: number;
+    coins_awarded: number;
+    error?: string;
+  };
+  const { data, error } = await supabase.functions.invoke<ChatResponse>("companion-chat", {
     body: {
       message: input.message,
       conversation_id: input.conversationId ?? null,
@@ -89,15 +99,7 @@ export async function sendCompanionChat(input: {
     throw new Error(String(data.error));
   }
 
-  return data as {
-    conversation_id: string;
-    user_message: Message;
-    assistant_message: Message;
-    proposed_memory: { id: string; content: string } | null;
-    safety: { distress: boolean; refuse_harmful: boolean };
-    xp_awarded: number;
-    coins_awarded: number;
-  };
+  return data;
 }
 
 export async function listMemories(userId: string): Promise<CompanionMemory[]> {
@@ -111,7 +113,7 @@ export async function listMemories(userId: string): Promise<CompanionMemory[]> {
 }
 
 export async function approveMemory(id: string): Promise<CompanionMemory> {
-  const { data, error } = await supabase.rpc("approve_companion_memory", {
+  const { data, error } = await supabase.rpc<CompanionMemory>("approve_companion_memory", {
     p_memory_id: id,
   });
   if (error) throw error;
@@ -126,7 +128,7 @@ export async function deleteMemory(id: string) {
 }
 
 export async function createMemory(content: string): Promise<CompanionMemory> {
-  const { data, error } = await supabase.rpc("create_companion_memory", {
+  const { data, error } = await supabase.rpc<CompanionMemory>("create_companion_memory", {
     p_content: content,
   });
   if (error) throw error;

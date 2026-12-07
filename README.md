@@ -21,7 +21,7 @@ Morrow is a personal growth adventure: you show up for goals, habits, and focus;
 7. [Architecture & design choices](#architecture--design-choices)
 8. [Repo structure](#repo-structure)
 9. [Local setup](#local-setup)
-10. [Migrations & Edge Functions](#migrations--edge-functions)
+10. [API & migrations](#api--migrations)
 11. [Testing](#testing)
 12. [Building an APK](#building-an-apk)
 13. [Privacy & safety](#privacy--safety)
@@ -79,7 +79,7 @@ Typography: **Fraunces** (brand / headings) + **Nunito** (body). Tokens live in 
 - **Owl never suffers from inactivity.** Evolution and unlocks come from progress, not from “keeping the pet alive.”
 - **Server-authoritative economy.** The client never writes `player_progress.coins` / XP directly.
 - **Reward effort once.** RPCs use idempotency keys; duplicates return `duplicate: true` without double pay.
-- **AI is not a therapist.** Companion chat is warm and bounded; crisis-adjacent content is redirected safely in Edge Functions.
+- **AI is not a therapist.** Companion chat is warm and bounded; crisis-adjacent content is redirected safely by the API.
 - **Study groups stay light.** Shared tasks show titles / due dates — not private journal content.
 
 ---
@@ -95,7 +95,7 @@ Typography: **Fraunces** (brand / headings) + **Nunito** (body). Tokens live in 
 
 ### Sign up / sign in / password reset
 
-- Email auth via Supabase Auth.
+- Email auth is handled through the API.
 - Deep link scheme `morrow://` (reset: `morrow://reset-password`).
 - Verify-email and forgot-password screens included.
 
@@ -115,7 +115,7 @@ Typography: **Fraunces** (brand / headings) + **Nunito** (body). Tokens live in 
 ### Talk to the owl
 
 - Companion tab → chat (`/companion/chat`).
-- Messages go to Edge Function `companion-chat` (OpenAI + safety).
+- Messages go through the FastAPI backend (provider access + safety).
 - Optional TTS / STT; owl states: speaking / listening / thinking.
 - Approved memories are explicit — not a silent scrape of journals.
 
@@ -139,7 +139,7 @@ Typography: **Fraunces** (brand / headings) + **Nunito** (body). Tokens live in 
 
 ### Study plan → approve → tasks
 
-- `/study-plan` drafts via Edge Function; approving creates planner tasks.
+- `/study-plan` drafts via the API; approving creates planner tasks.
 
 ### Groups
 
@@ -149,11 +149,11 @@ Typography: **Fraunces** (brand / headings) + **Nunito** (body). Tokens live in 
 
 - Profile display name / avatar; Reduce motion preference.
 - Notifications sync; privacy screen.
-- Export own data RPC; account deletion via `delete-account` Edge Function (service role).
+- Export and account deletion are privileged API operations.
 
 ### Free app — no subscriptions
 
-Morrow is **not** subscription-based. There is no RevenueCat paywall, no “Plus” tier, and no paid XP. Cosmetics use **earned coins** only. Any `/subscriptions` route is a static “Morrow is free” notice for old links.
+Morrow is **not** subscription-based. There is no RevenueCat paywall, no “Plus” tier, and no paid XP. Cosmetics use **earned coins** only.
 
 ---
 
@@ -270,8 +270,9 @@ Same idempotency key → `duplicate: true`, no second pay. Covered by `tests/rew
 | Data fetching | TanStack Query (offline-first cache persist) |
 | Local state | Zustand (drafts, queues, celebration bus, motion pref) |
 | Motion | Reanimated 4; reduce-motion respected |
-| Backend | Supabase Auth, Postgres, RLS, RPCs |
-| AI | Supabase Edge Functions + OpenAI (server-only) |
+| Backend | FastAPI + Postgres |
+| API config | `EXPO_PUBLIC_API_URL` |
+| Legacy | Supabase files remain for migration/history; Supabase is not a required runtime |
 | Monetization | **None** — free app; earn-only coin shop (no subscriptions) |
 | Notifications | `expo-notifications` |
 | Voice | `expo-speech`, `expo-speech-recognition` |
@@ -290,9 +291,9 @@ Balances, completions, unlocks, and inventory must survive reinstalls and resist
 
 `award_activity_reward`, `complete_habit`, `complete_goal`, `finish_focus_session`, `purchase_shop_item` run as `SECURITY DEFINER` with grants carefully revoked from direct client writes. Idempotency keys make retries and offline replay safe.
 
-### Why Edge Functions only for AI / privileged ops
+### Why FastAPI owns privileged work
 
-Companion chat, study-plan drafts, habit suggestions, reflection prompts, and account deletion need secrets (`OPENAI_API_KEY`, service role). Those never ship in the Expo bundle (`tests/bundle-secrets.test.mjs`).
+The app calls FastAPI for database-backed and privileged operations. Database credentials and provider secrets belong in the API environment and must never ship in the Expo bundle.
 
 ### Why RLS everywhere
 
@@ -333,13 +334,10 @@ Morrow/
 ├── src/
 │   ├── components/ui/        # Button, SoftCard, ProgressBar, RewardBurst, …
 │   ├── features/             # Domain modules (see below)
-│   ├── lib/                  # Supabase client/types, analytics scrubber, storage
+│   ├── lib/                  # API/client utilities, analytics scrubber, storage
 │   ├── providers/            # QueryClient + Auth + NetSync + ProgressionHost
 │   └── theme/                # colours, fonts, tokens, motion, reduced-motion pref
-├── supabase/
-│   ├── migrations/           # Ordered SQL (identity → expansion)
-│   ├── functions/            # Edge Functions + _shared safety/auth/openai
-│   └── tests/security_rls.sql
+├── supabase/                 # Legacy migration/reference material; not required at runtime
 ├── tests/                    # Node security / privacy / reward contracts
 ├── scripts/                  # e.g. run-security-rls.mjs
 ├── docs/                     # GAME_LOOP, UI_MOTION, DEVICE_PASS
@@ -352,7 +350,7 @@ Morrow/
 
 ### `src/features/` (selected)
 
-`auth`, `onboarding`, `profile`, `planner`, `habits`, `focus`, `goals`, `progress`, `progression`, `shop`, `companion`, `companions`, `chat`, `wellness`, `world`, `achievements`, `challenges`, `home`, `offline`, `notifications`, `studyPlan`, `groups`, `seasonal`, `voice`, `account` (plus a no-op `subscriptions` stub folder that never sells entitlements).
+`auth`, `onboarding`, `profile`, `planner`, `habits`, `focus`, `goals`, `progress`, `progression`, `shop`, `companion`, `companions`, `chat`, `wellness`, `world`, `achievements`, `challenges`, `home`, `offline`, `notifications`, `studyPlan`, `groups`, `seasonal`, `voice`, `account`.
 
 ---
 
@@ -363,8 +361,9 @@ Morrow/
 - Node.js **20+**
 - npm
 - Android emulator **or** device (USB / wireless debugging)
-- Supabase project (hosted) **or** Supabase CLI locally
-- Optional: Android SDK for local Gradle APK builds; Expo account for EAS
+- A reachable FastAPI + Postgres backend
+- Python 3.11+ and Docker (for the included local Postgres service)
+- Optional: Android SDK + JDK 17 for local Gradle APK builds
 
 ### 1. Install
 
@@ -382,54 +381,27 @@ cp .env.example .env
 
 Set:
 
-- `EXPO_PUBLIC_SUPABASE_URL`
-- `EXPO_PUBLIC_SUPABASE_ANON_KEY` (**anon / publishable only**)
+- `EXPO_PUBLIC_API_URL` — the FastAPI base URL reachable from the device
 
-**Never** put the service-role key or `OPENAI_API_KEY` in the app `.env`. No subscription / RevenueCat keys are used.
+Examples: an Android emulator commonly reaches the host at `http://10.0.2.2:<port>`; a physical device needs a LAN or HTTPS URL. Use your actual API address—this repository does not provide or require a shared secret in the app environment.
 
-### 3. Database
+**Never** put database credentials, signing keys, or provider secrets in the app `.env`. No subscription / RevenueCat keys are used.
 
-Hosted:
-
-```bash
-npx supabase login
-npx supabase link --project-ref YOUR_PROJECT_REF
-npx supabase db push
-```
-
-Local:
+### 3. Run Postgres, migrate, and start FastAPI
 
 ```bash
-npm run db:start
-npm run db:reset
+docker compose up -d db
+cd backend
+python -m venv .venv
+# activate .venv, then:
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn app.main:app --reload
 ```
 
-Point `.env` at the local API URL and anon key from `supabase start`.
+Copy `backend/.env.example` to `backend/.env` and replace its development-only values locally. Do not commit the resulting file or production credentials.
 
-### 4. Edge Functions + secrets
-
-```bash
-npx supabase secrets set OPENAI_API_KEY=sk-...
-# optional:
-npx supabase secrets set OPENAI_MODEL=gpt-4o-mini
-
-npx supabase functions deploy companion-chat
-npx supabase functions deploy generate-study-plan
-npx supabase functions deploy generate-habit-suggestions
-npx supabase functions deploy generate-reflection-prompt
-npx supabase functions deploy delete-account
-```
-
-Hosted functions receive `SUPABASE_SERVICE_ROLE_KEY` automatically — still never ship it in the app.
-
-### 5. Auth redirect URLs
-
-In Supabase **Authentication → URL configuration**:
-
-- Site URL: `morrow://`
-- Redirect URLs: `morrow://`, `morrow://reset-password`, and your Expo dev URL if needed
-
-### 6. Run Android
+### 4. Run Android
 
 ```bash
 npx expo start --android
@@ -437,7 +409,7 @@ npx expo start --android
 npm run android
 ```
 
-After adding native modules, use a **development build** (`eas build --profile development` or `npx expo run:android`) rather than Expo Go alone.
+After adding native modules, use a local development build (`npx expo run:android`) rather than Expo Go alone.
 
 ### Useful scripts
 
@@ -446,38 +418,18 @@ After adding native modules, use a **development build** (`eas build --profile d
 | `npm start` / `npm run android` | Expo dev server |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run test:security` | Bundle secrets + analytics scrubber + reward contracts |
-| `npm run test:security:rls` | RLS SQL against local Supabase (skips if DB down) |
-| `npm run db:start` / `db:reset` / `db:lint` | Local Supabase |
+| `npm run test:security:rls` | Legacy Supabase RLS regression suite |
 
 ---
 
-## Migrations & Edge Functions
+## API & migrations
 
-### Migrations (`supabase/migrations/`)
-
-| File | Focus |
-| --- | --- |
-| `20260305000000_identity_schema.sql` | Profiles, onboarding fields, auth hooks |
-| `20260305010000_planner_schema.sql` | Subjects, tasks, subtasks |
-| `20260305020000_ledger_habits.sql` | Ledger, habits, `award_activity_reward`, `complete_habit` |
-| `20260305030000_focus_schema.sql` | Focus sessions + level curve hardening |
-| `20260305040000_game_engine.sql` | Skills, shop, inventory, equip RPCs |
-| `20260305050000_wellbeing_private.sql` | Mood / journal (private, no rewards) |
-| `20260305060000_companion_chat.sql` | Conversations, messages, memories |
-| `20260305070000_game_world.sql` | Worlds, locations, unlocks, placements, achievements, challenges, side effects |
-| `20260305080000_polish_goals.sql` | Goals, calendar statuses, export / soft-delete helpers |
-| `20260305090000_expansion.sql` | Seasonal events, companions catalogue, study groups, etc. |
-
-### Edge Functions (`supabase/functions/`)
-
-| Function | Role |
-| --- | --- |
-| `companion-chat` | Companion replies + safety |
-| `generate-study-plan` | Draft study plan (approve → tasks in app) |
-| `generate-habit-suggestions` | Habit draft ideas |
-| `generate-reflection-prompt` | Journal prompt suggestions (not auto-writing private entries) |
-| `delete-account` | Privileged account deletion |
-| `_shared/` | CORS, auth, OpenAI helper, safety |
+- Runtime: FastAPI backed by Postgres.
+- Mobile endpoint: `EXPO_PUBLIC_API_URL`.
+- Local database: `docker compose up -d db`.
+- Apply backend migrations before starting a new API version: `alembic upgrade head`.
+- Start development API: `uvicorn app.main:app --reload`.
+- `supabase/` is retained only as legacy migration/reference material. New deployments must not require Supabase services, keys, CLI, Edge Functions, or hosted runtime.
 
 ---
 
@@ -486,7 +438,7 @@ After adding native modules, use a **development build** (`eas build --profile d
 ```bash
 npm run typecheck
 npm run test:security
-npm run test:security:rls   # requires local Supabase
+npm run test:security:rls   # optional legacy regression suite
 ```
 
 | Suite | What it guards |
@@ -507,7 +459,7 @@ Manual device checklist: [`docs/DEVICE_PASS.md`](docs/DEVICE_PASS.md) (restart, 
 Workflow: [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml)
 
 - Triggers: `workflow_dispatch` and pushes to `main` / `development`
-- Steps: Node 20 → JDK 17 → Android SDK → `npm ci` → `npx expo prebuild --platform android` → `./gradlew assembleRelease` (falls back to `assembleDebug` if needed)
+- Steps: Node 20 → JDK 17 → Android SDK → `npm ci` → `npx expo prebuild --platform android` → Gradle `assembleDebug`
 - Uploads artifact **`morrow-android-apk`** (file `morrow-android.apk`)
 - CI uses an ephemeral test keystore — **for sideload / QA only, not Play Store**
 
@@ -525,7 +477,7 @@ gh workflow run android-apk.yml --ref development
 gh run watch
 ```
 
-Optional repo secrets for a real backend embed: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Without them, placeholders are used so the APK still builds.
+Set `EXPO_PUBLIC_API_URL` in the Actions environment to the deployed API base URL. It is configuration, not a secret; do not add database or provider credentials to the APK build.
 
 ### Local Gradle
 
@@ -552,11 +504,11 @@ Useful for type/bundle checks; does **not** produce a sideloadable APK.
 
 ## Privacy & safety
 
-- **Companion AI is not a therapist.** Copy and Edge Function safety steer away from clinical claims; crisis-adjacent prompts get careful redirects.
+- **Companion AI is not a therapist.** Copy and API safety steer away from clinical claims; crisis-adjacent prompts get careful redirects.
 - **Journal and mood are private** to the user’s account (RLS). They do **not** grant XP/coins and are scrubbed from analytics payloads.
 - **Analytics** (`src/lib/analytics.ts`) drops sensitive keys and long strings; currently logs in `__DEV__` only as a provider hook point.
 - **Study groups** share task metadata, not journal bodies.
-- **Secrets:** only the anon key in the app; OpenAI and service role stay on Supabase.
+- **Secrets:** database and provider credentials stay in the FastAPI environment; only the public API base URL belongs in the app.
 
 ---
 

@@ -34,7 +34,7 @@ export async function purchaseShopItem(itemId: string) {
 }
 
 export async function equipItem(itemId: string): Promise<CompanionProfile> {
-  const { data, error } = await supabase.rpc("equip_item", {
+  const { data, error } = await supabase.rpc<CompanionProfile>("equip_item", {
     p_item_id: itemId,
   });
   if (error) throw error;
@@ -44,7 +44,7 @@ export async function equipItem(itemId: string): Promise<CompanionProfile> {
 export async function unequipSlot(
   slot: "outfit" | "accessory" | "background",
 ): Promise<CompanionProfile> {
-  const { data, error } = await supabase.rpc("unequip_slot", {
+  const { data, error } = await supabase.rpc<CompanionProfile>("unequip_slot", {
     p_slot: slot === "accessory" ? "outfit" : slot,
   });
   if (error) throw error;

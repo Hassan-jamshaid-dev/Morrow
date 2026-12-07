@@ -34,7 +34,7 @@ export async function startFocusSession(input: {
   subjectId?: string | null;
   idempotencyKey?: string;
 }): Promise<FocusSession> {
-  const { data, error } = await supabase.rpc("start_focus_session", {
+  const { data, error } = await supabase.rpc<FocusSession>("start_focus_session", {
     p_planned_seconds: input.plannedSeconds,
     p_subject_id: input.subjectId ?? undefined,
     p_idempotency_key: input.idempotencyKey,
@@ -44,7 +44,7 @@ export async function startFocusSession(input: {
 }
 
 export async function pauseFocusSession(sessionId: string): Promise<FocusSession> {
-  const { data, error } = await supabase.rpc("pause_focus_session", {
+  const { data, error } = await supabase.rpc<FocusSession>("pause_focus_session", {
     p_session_id: sessionId,
   });
   if (error) throw error;
@@ -52,7 +52,7 @@ export async function pauseFocusSession(sessionId: string): Promise<FocusSession
 }
 
 export async function resumeFocusSession(sessionId: string): Promise<FocusSession> {
-  const { data, error } = await supabase.rpc("resume_focus_session", {
+  const { data, error } = await supabase.rpc<FocusSession>("resume_focus_session", {
     p_session_id: sessionId,
   });
   if (error) throw error;
@@ -72,7 +72,7 @@ export async function finishFocusSession(input: {
 }
 
 export async function cancelFocusSession(sessionId: string): Promise<FocusSession> {
-  const { data, error } = await supabase.rpc("cancel_focus_session", {
+  const { data, error } = await supabase.rpc<FocusSession>("cancel_focus_session", {
     p_session_id: sessionId,
   });
   if (error) throw error;

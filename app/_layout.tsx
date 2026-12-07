@@ -134,7 +134,6 @@ export default function RootLayout() {
           <Stack.Screen name="companions" options={{ headerShown: false }} />
           <Stack.Screen name="events" options={{ headerShown: false }} />
           <Stack.Screen name="groups" options={{ headerShown: false }} />
-          <Stack.Screen name="subscriptions" options={{ headerShown: false }} />
         </Stack>
       </AuthGate>
     </AppProviders>

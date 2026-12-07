@@ -51,7 +51,7 @@ export async function listJournalEntries(
   const needle = search?.trim().toLowerCase();
   if (!needle) return rows;
 
-  return rows.filter((entry) => {
+  return rows.filter((entry: JournalEntry) => {
     const hay = `${entry.title}\n${entry.body}\n${(entry.tags ?? []).join(" ")}`.toLowerCase();
     return hay.includes(needle);
   });

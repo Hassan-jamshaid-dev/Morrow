@@ -62,7 +62,7 @@ export async function fetchWorldState(
 export async function setCurrentLocation(
   locationId: string,
 ): Promise<UserWorldState> {
-  const { data, error } = await supabase.rpc("set_current_location", {
+  const { data, error } = await supabase.rpc<UserWorldState>("set_current_location", {
     p_location_id: locationId,
   });
   if (error) throw error;
@@ -70,7 +70,7 @@ export async function setCurrentLocation(
 }
 
 export async function setCurrentWorld(worldId: string): Promise<UserWorldState> {
-  const { data, error } = await supabase.rpc("set_current_world", {
+  const { data, error } = await supabase.rpc<UserWorldState>("set_current_world", {
     p_world_id: worldId,
   });
   if (error) throw error;

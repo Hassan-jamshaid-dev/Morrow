@@ -16,13 +16,14 @@ export async function generateStudyPlan(input: {
   goal: string;
   days?: number;
 }): Promise<{ draft: StudyPlanDraft; warning?: string }> {
-  const { data, error } = await supabase.functions.invoke("generate-study-plan", {
-    body: { goal: input.goal, days: input.days ?? 3 },
-  });
+  const { data, error } = await supabase.functions.invoke<{
+    draft: StudyPlanDraft;
+    warning?: string;
+  }>("generate-study-plan", { body: { goal: input.goal, days: input.days ?? 3 } });
   if (error) throw error;
   return {
-    draft: data.draft as StudyPlanDraft,
-    warning: data.warning as string | undefined,
+    draft: data.draft,
+    warning: data.warning,
   };
 }
 

@@ -1,12 +1,12 @@
-import type { Session, User } from "@supabase/supabase-js";
+import type { ApiSession, ApiUser } from "@/lib/api";
 import { create } from "zustand";
 
 type AuthState = {
-  session: Session | null;
-  user: User | null;
+  session: ApiSession | null;
+  user: ApiUser | null;
   isLoading: boolean;
   isInitialized: boolean;
-  setSession: (session: Session | null) => void;
+  setSession: (session: ApiSession | null) => void;
   setLoading: (isLoading: boolean) => void;
   setInitialized: (isInitialized: boolean) => void;
 };

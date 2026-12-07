@@ -70,6 +70,8 @@ export async function listPlacementsWithItems(
     .select("*")
     .in("id", ids);
   if (error) throw error;
-  const map = new Map((items ?? []).map((item) => [item.id, item]));
+  const map = new Map<string, ShopItem>(
+    (items ?? []).map((item: ShopItem) => [item.id, item]),
+  );
   return placements.map((p) => ({ ...p, item: map.get(p.item_id) ?? null }));
 }
