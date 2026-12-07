@@ -1,7 +1,7 @@
 import { Button, Chip, Screen, TextField } from "@/components/ui";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useHabitMutations } from "@/features/habits/hooks";
-import type { Habit } from "@/lib/supabase";
+import type { Habit } from "@/lib/api";
 import { colors, fonts } from "@/theme";
 import { useRouter } from "expo-router";
 import { useState } from "react";

@@ -8,7 +8,6 @@ Physical device farm is **not** automated in CI. Use this checklist on a real An
 | --- | --- |
 | TypeScript | `npm run typecheck` |
 | Bundle secrets + analytics scrubber + reward contracts | `npm run test:security` |
-| Local RLS SQL (when Supabase is up) | `npm run test:security:rls` |
 | Android JS bundle | `npx expo export --platform android` |
 
 ## Manual on device

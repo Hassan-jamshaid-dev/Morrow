@@ -1,12 +1,12 @@
 import {
-  supabase,
+  api,
   type CompanionProfile,
   type InventoryItem,
   type ShopItem,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export async function listShopItems(): Promise<ShopItem[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("shop_items")
     .select("*")
     .eq("is_available", true)
@@ -16,7 +16,7 @@ export async function listShopItems(): Promise<ShopItem[]> {
 }
 
 export async function listInventory(userId: string): Promise<InventoryItem[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("inventory")
     .select("*")
     .eq("user_id", userId)
@@ -26,7 +26,7 @@ export async function listInventory(userId: string): Promise<InventoryItem[]> {
 }
 
 export async function purchaseShopItem(itemId: string) {
-  const { data, error } = await supabase.rpc("purchase_shop_item", {
+  const { data, error } = await api.rpc("purchase_shop_item", {
     p_item_id: itemId,
   });
   if (error) throw error;
@@ -34,7 +34,7 @@ export async function purchaseShopItem(itemId: string) {
 }
 
 export async function equipItem(itemId: string): Promise<CompanionProfile> {
-  const { data, error } = await supabase.rpc<CompanionProfile>("equip_item", {
+  const { data, error } = await api.rpc<CompanionProfile>("equip_item", {
     p_item_id: itemId,
   });
   if (error) throw error;
@@ -44,7 +44,7 @@ export async function equipItem(itemId: string): Promise<CompanionProfile> {
 export async function unequipSlot(
   slot: "outfit" | "accessory" | "background",
 ): Promise<CompanionProfile> {
-  const { data, error } = await supabase.rpc<CompanionProfile>("unequip_slot", {
+  const { data, error } = await api.rpc<CompanionProfile>("unequip_slot", {
     p_slot: slot === "accessory" ? "outfit" : slot,
   });
   if (error) throw error;

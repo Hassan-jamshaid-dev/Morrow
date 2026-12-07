@@ -1,11 +1,11 @@
 import {
-  supabase,
+  api,
   type Achievement,
   type UserAchievement,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export async function listAchievements(): Promise<Achievement[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("achievements")
     .select("*")
     .order("sort_order");
@@ -16,7 +16,7 @@ export async function listAchievements(): Promise<Achievement[]> {
 export async function listUserAchievements(
   userId: string,
 ): Promise<UserAchievement[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("user_achievements")
     .select("*")
     .eq("user_id", userId);

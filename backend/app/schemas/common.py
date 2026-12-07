@@ -257,7 +257,3 @@ class TaskOut(ORMModel):
     created_at: datetime
     updated_at: datetime
 
-
-class AIStubRequest(BaseModel):
-    prompt: str | None = None
-    context: dict[str, Any] = {}

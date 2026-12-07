@@ -37,9 +37,27 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
-    profile: Mapped["Profile"] = relationship(back_populates="user", uselist=False)
-    progress: Mapped["PlayerProgress"] = relationship(back_populates="user", uselist=False)
-    companion: Mapped["CompanionProfile"] = relationship(back_populates="user", uselist=False)
+    profile: Mapped["Profile"] = relationship(
+        back_populates="user",
+        uselist=False,
+        cascade="save-update, merge",
+        passive_deletes="all",
+        single_parent=True,
+    )
+    progress: Mapped["PlayerProgress"] = relationship(
+        back_populates="user",
+        uselist=False,
+        cascade="save-update, merge",
+        passive_deletes="all",
+        single_parent=True,
+    )
+    companion: Mapped["CompanionProfile"] = relationship(
+        back_populates="user",
+        uselist=False,
+        cascade="save-update, merge",
+        passive_deletes="all",
+        single_parent=True,
+    )
 
 
 class Profile(Base):

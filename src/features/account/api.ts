@@ -5,7 +5,7 @@ import {
 import * as Sharing from "expo-sharing";
 
 import { AnalyticsEvents } from "@/lib/analytics";
-import { supabase } from "@/lib/supabase";
+import { api, http } from "@/lib/api";
 
 export async function updateProfile(patch: {
   display_name?: string | null;
@@ -15,10 +15,10 @@ export async function updateProfile(patch: {
 }) {
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await api.auth.getUser();
   if (!user) throw new Error("Not signed in");
 
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("profiles")
     .update(patch)
     .eq("id", user.id)
@@ -29,7 +29,7 @@ export async function updateProfile(patch: {
 }
 
 export async function exportOwnData() {
-  const { data, error } = await supabase.rpc("export_own_data");
+  const { data, error } = await api.rpc("export_own_data");
   if (error) throw error;
 
   const json = JSON.stringify(data, null, 2);
@@ -52,20 +52,6 @@ export async function exportOwnData() {
 
 export async function deleteAccount() {
   AnalyticsEvents.accountDeleteRequested();
-
-  // Prefer Edge Function (deletes auth user + cascades). Fallback to app-data wipe.
-  const { error: fnError } = await supabase.functions.invoke("delete-account", {
-    body: {},
-  });
-
-  if (fnError) {
-    const { error } = await supabase.rpc("delete_own_app_data");
-    if (error) throw error;
-    await supabase.auth.signOut();
-    throw new Error(
-      "App data cleared. Deploy the delete-account Edge Function (with service role) to fully remove the auth user.",
-    );
-  }
-
-  await supabase.auth.signOut();
+  await http.delete("/api/auth/account");
+  await api.auth.signOut();
 }

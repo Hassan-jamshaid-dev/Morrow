@@ -5,7 +5,7 @@ import { useCelebrationBus } from "@/features/progression/celebrationBus";
 import { usePlayerProgress } from "@/features/progress/hooks";
 import { ShopItemCard } from "@/features/shop/components/ShopItemCard";
 import { useInventory, useShopItems, useShopMutations } from "@/features/shop/hooks";
-import type { ShopItem } from "@/lib/supabase";
+import type { ShopItem } from "@/lib/api";
 import { colors, fonts } from "@/theme";
 import { useMemo, useState } from "react";
 import { Alert, Text, View } from "react-native";

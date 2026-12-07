@@ -292,11 +292,9 @@ export const api = {
   }),
   functions: {
     invoke: <T = unknown>(name: string, options?: { body?: unknown }) => wrapped(() => {
-      const raw = options?.body as Record<string, unknown> | undefined;
-      const prompt = raw?.message ?? raw?.goal ?? raw?.focus ?? raw?.theme ?? "";
       return name === "delete-account"
         ? http.delete<T>(functionRoutes[name])
-        : http.post<T>(functionRoutes[name] ?? `/api/ai/${name}`, { prompt: String(prompt) });
+        : http.post<T>(functionRoutes[name] ?? `/api/ai/${name}`, options?.body ?? {});
     }),
   },
   auth: {

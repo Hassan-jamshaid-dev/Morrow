@@ -1,4 +1,4 @@
-import type { Location, World } from "@/lib/supabase";
+import type { Location, World } from "@/lib/api";
 
 export type NextUnlockHint = {
   kind: "location" | "world";

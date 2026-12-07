@@ -1,9 +1,9 @@
-import { supabase, type Subject, type Task, type TaskSubtask } from "@/lib/supabase";
+import { api, type Subject, type Task, type TaskSubtask } from "@/lib/api";
 
 import { endOfDay, startOfDay } from "./dates";
 
 export async function listSubjects(userId: string): Promise<Subject[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("subjects")
     .select("*")
     .eq("user_id", userId)
@@ -18,7 +18,7 @@ export async function createSubject(input: {
   name: string;
   color?: string;
 }): Promise<Subject> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("subjects")
     .insert({
       user_id: input.userId,
@@ -35,7 +35,7 @@ export async function updateSubject(
   id: string,
   patch: Partial<Pick<Subject, "name" | "color" | "archived">>,
 ): Promise<Subject> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("subjects")
     .update(patch)
     .eq("id", id)
@@ -50,7 +50,7 @@ export async function listTasks(userId: string, opts?: {
   to?: Date;
   status?: Task["status"];
 }): Promise<Task[]> {
-  let query = supabase.from("tasks").select("*").eq("user_id", userId);
+  let query = api.from("tasks").select("*").eq("user_id", userId);
 
   if (opts?.status) {
     query = query.eq("status", opts.status);
@@ -68,7 +68,7 @@ export async function listTasks(userId: string, opts?: {
 }
 
 export async function getTask(id: string): Promise<Task | null> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("tasks")
     .select("*")
     .eq("id", id)
@@ -85,7 +85,7 @@ export async function createTask(input: {
   dueAt?: string | null;
   priority?: Task["priority"];
 }): Promise<Task> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("tasks")
     .insert({
       user_id: input.userId,
@@ -116,7 +116,7 @@ export async function updateTask(
     >
   >,
 ): Promise<Task> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("tasks")
     .update(patch)
     .eq("id", id)
@@ -145,12 +145,12 @@ export async function rescheduleTask(id: string, dueAt: string | null): Promise<
 }
 
 export async function deleteTask(id: string): Promise<void> {
-  const { error } = await supabase.from("tasks").delete().eq("id", id);
+  const { error } = await api.from("tasks").delete().eq("id", id);
   if (error) throw error;
 }
 
 export async function listSubtasks(taskId: string): Promise<TaskSubtask[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("task_subtasks")
     .select("*")
     .eq("task_id", taskId)
@@ -165,7 +165,7 @@ export async function createSubtask(input: {
   title: string;
   sortOrder?: number;
 }): Promise<TaskSubtask> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("task_subtasks")
     .insert({
       user_id: input.userId,
@@ -183,7 +183,7 @@ export async function toggleSubtask(
   id: string,
   isCompleted: boolean,
 ): Promise<TaskSubtask> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("task_subtasks")
     .update({ is_completed: isCompleted })
     .eq("id", id)
@@ -194,6 +194,6 @@ export async function toggleSubtask(
 }
 
 export async function deleteSubtask(id: string): Promise<void> {
-  const { error } = await supabase.from("task_subtasks").delete().eq("id", id);
+  const { error } = await api.from("task_subtasks").delete().eq("id", id);
   if (error) throw error;
 }

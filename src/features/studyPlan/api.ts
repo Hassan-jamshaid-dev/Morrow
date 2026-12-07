@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 
 export type StudyPlanDraft = {
   type?: string;
@@ -16,7 +16,7 @@ export async function generateStudyPlan(input: {
   goal: string;
   days?: number;
 }): Promise<{ draft: StudyPlanDraft; warning?: string }> {
-  const { data, error } = await supabase.functions.invoke<{
+  const { data, error } = await api.functions.invoke<{
     draft: StudyPlanDraft;
     warning?: string;
   }>("generate-study-plan", { body: { goal: input.goal, days: input.days ?? 3 } });
@@ -28,7 +28,7 @@ export async function generateStudyPlan(input: {
 }
 
 export async function approveStudyPlan(draft: StudyPlanDraft) {
-  const { data, error } = await supabase.rpc("approve_study_plan", {
+  const { data, error } = await api.rpc("approve_study_plan", {
     p_draft: draft,
   });
   if (error) throw error;

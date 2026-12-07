@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui";
-import type { ShopItem } from "@/lib/supabase";
+import type { ShopItem } from "@/lib/api";
 import { colors, fonts } from "@/theme";
 import { Text, View } from "react-native";
 

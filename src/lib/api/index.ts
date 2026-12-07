@@ -40,4 +40,4 @@ export type {
   UserWorldUnlock,
   WellbeingEntry,
   World,
-} from "../supabase/database.types";
+} from "./types";

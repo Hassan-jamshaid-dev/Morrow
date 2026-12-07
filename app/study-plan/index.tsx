@@ -35,7 +35,7 @@ export default function StudyPlanScreen() {
         "Could not generate",
         error instanceof Error
           ? error.message
-          : "Deploy generate-study-plan and set OPENAI_API_KEY (fallback stub also works).",
+          : "The AI study planner is unavailable. Check the FastAPI configuration and try again.",
       );
     } finally {
       setBusy(null);

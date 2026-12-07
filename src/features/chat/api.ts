@@ -1,14 +1,14 @@
 import {
-  supabase,
+  api,
   type CompanionMemory,
   type Conversation,
   type Message,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export async function listConversations(
   userId: string,
 ): Promise<Conversation[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("conversations")
     .select("*")
     .eq("user_id", userId)
@@ -22,7 +22,7 @@ export async function createConversation(
   userId: string,
   title = "Chat with owl",
 ): Promise<Conversation> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("conversations")
     .insert({ user_id: userId, title })
     .select("*")
@@ -32,7 +32,7 @@ export async function createConversation(
 }
 
 export async function archiveConversation(id: string, userId: string) {
-  const { error } = await supabase
+  const { error } = await api
     .from("conversations")
     .update({ archived: true })
     .eq("id", id)
@@ -43,7 +43,7 @@ export async function archiveConversation(id: string, userId: string) {
 export async function listMessages(
   conversationId: string,
 ): Promise<Message[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("messages")
     .select("*")
     .eq("conversation_id", conversationId)
@@ -66,7 +66,7 @@ export async function sendCompanionChat(input: {
     coins_awarded: number;
     error?: string;
   };
-  const { data, error } = await supabase.functions.invoke<ChatResponse>("companion-chat", {
+  const { data, error } = await api.functions.invoke<ChatResponse>("companion-chat", {
     body: {
       message: input.message,
       conversation_id: input.conversationId ?? null,
@@ -103,7 +103,7 @@ export async function sendCompanionChat(input: {
 }
 
 export async function listMemories(userId: string): Promise<CompanionMemory[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("companion_memories")
     .select("*")
     .eq("user_id", userId)
@@ -113,7 +113,7 @@ export async function listMemories(userId: string): Promise<CompanionMemory[]> {
 }
 
 export async function approveMemory(id: string): Promise<CompanionMemory> {
-  const { data, error } = await supabase.rpc<CompanionMemory>("approve_companion_memory", {
+  const { data, error } = await api.rpc<CompanionMemory>("approve_companion_memory", {
     p_memory_id: id,
   });
   if (error) throw error;
@@ -121,14 +121,14 @@ export async function approveMemory(id: string): Promise<CompanionMemory> {
 }
 
 export async function deleteMemory(id: string) {
-  const { error } = await supabase.rpc("delete_companion_memory", {
+  const { error } = await api.rpc("delete_companion_memory", {
     p_memory_id: id,
   });
   if (error) throw error;
 }
 
 export async function createMemory(content: string): Promise<CompanionMemory> {
-  const { data, error } = await supabase.rpc<CompanionMemory>("create_companion_memory", {
+  const { data, error } = await api.rpc<CompanionMemory>("create_companion_memory", {
     p_content: content,
   });
   if (error) throw error;
@@ -136,7 +136,7 @@ export async function createMemory(content: string): Promise<CompanionMemory> {
 }
 
 export async function generateStudyPlan(goal?: string, days?: number) {
-  const { data, error } = await supabase.functions.invoke("generate-study-plan", {
+  const { data, error } = await api.functions.invoke("generate-study-plan", {
     body: { goal, days },
   });
   if (error) throw error;
@@ -144,7 +144,7 @@ export async function generateStudyPlan(goal?: string, days?: number) {
 }
 
 export async function generateHabitSuggestions(focus?: string) {
-  const { data, error } = await supabase.functions.invoke(
+  const { data, error } = await api.functions.invoke(
     "generate-habit-suggestions",
     { body: { focus } },
   );

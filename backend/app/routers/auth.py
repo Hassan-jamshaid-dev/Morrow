@@ -1,7 +1,7 @@
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -129,6 +129,10 @@ async def delete_account(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    await db.delete(user)
+    # Bulk DELETE + DB ON DELETE CASCADE. Avoid session.delete(user): loaded
+    # one-to-ones (companion/profile/progress) use the FK as PK, and ORM
+    # cascade tries to NULL those columns → AssertionError.
+    user_id = user.id
+    await db.execute(delete(User).where(User.id == user_id))
     await db.commit()
     return {"deleted": True}

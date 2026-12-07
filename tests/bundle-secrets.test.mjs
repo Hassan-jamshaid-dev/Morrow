@@ -6,12 +6,11 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = process.cwd();
-const allowDirs = new Set(["node_modules", ".git", ".expo", "dist", "supabase"]);
+const allowDirs = new Set(["node_modules", ".git", ".expo", "dist"]);
 const forbidden = [
   /SERVICE_ROLE/i,
   /sk-[a-zA-Z0-9]{10,}/,
   /OPENAI_API_KEY\s*=\s*['"]?sk-/,
-  /supabase_service_role/i,
 ];
 
 const failures = [];

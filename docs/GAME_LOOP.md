@@ -4,7 +4,7 @@ Personal growth adventure: **effort → server reward once → UI reacts**. Mood
 
 ## Source of truth
 
-Supabase RPCs (`complete_goal`, `complete_habit`, `finish_focus_session`, `purchase_shop_item`, `award_activity_reward`) own XP, coins, level, achievements, and world unlocks. The client **never invents balances**.
+FastAPI operations (`complete_goal`, `complete_habit`, `finish_focus_session`, `purchase_shop_item`, `award_activity_reward`) own XP, coins, level, achievements, and world unlocks. The client **never invents balances**.
 
 Idempotency keys prevent double pay. Duplicate RPC responses surface as “Already counted” (`tier: none` / micro).
 

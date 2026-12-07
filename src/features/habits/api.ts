@@ -1,7 +1,7 @@
-import { supabase, type Habit, type HabitCompletion } from "@/lib/supabase";
+import { api, type Habit, type HabitCompletion } from "@/lib/api";
 
 export async function listHabits(userId: string): Promise<Habit[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("habits")
     .select("*")
     .eq("user_id", userId)
@@ -12,7 +12,7 @@ export async function listHabits(userId: string): Promise<Habit[]> {
 }
 
 export async function getHabit(id: string): Promise<Habit | null> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("habits")
     .select("*")
     .eq("id", id)
@@ -30,7 +30,7 @@ export async function createHabit(input: {
   difficulty?: Habit["difficulty"];
   reminderTime?: string | null;
 }): Promise<Habit> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("habits")
     .insert({
       user_id: input.userId,
@@ -63,7 +63,7 @@ export async function updateHabit(
     >
   >,
 ): Promise<Habit> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("habits")
     .update(patch)
     .eq("id", id)
@@ -74,7 +74,7 @@ export async function updateHabit(
 }
 
 export async function deleteHabit(id: string): Promise<void> {
-  const { error } = await supabase
+  const { error } = await api
     .from("habits")
     .update({ archived: true })
     .eq("id", id);
@@ -86,7 +86,7 @@ export async function completeHabit(input: {
   completionDate?: string;
   idempotencyKey?: string;
 }) {
-  const { data, error } = await supabase.rpc("complete_habit", {
+  const { data, error } = await api.rpc("complete_habit", {
     p_habit_id: input.habitId,
     p_completion_date: input.completionDate,
     p_idempotency_key: input.idempotencyKey,
@@ -99,7 +99,7 @@ export async function listHabitCompletions(
   userId: string,
   habitId?: string,
 ): Promise<HabitCompletion[]> {
-  let query = supabase
+  let query = api
     .from("habit_completions")
     .select("*")
     .eq("user_id", userId)

@@ -1,4 +1,4 @@
-import { supabase, type JournalEntry, type WellbeingEntry } from "@/lib/supabase";
+import { api, type JournalEntry, type WellbeingEntry } from "@/lib/api";
 
 import type { MoodId } from "./moods";
 
@@ -6,7 +6,7 @@ export async function listWellbeingEntries(
   userId: string,
   limit = 30,
 ): Promise<WellbeingEntry[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("wellbeing_entries")
     .select("*")
     .eq("user_id", userId)
@@ -22,7 +22,7 @@ export async function createWellbeingEntry(input: {
   reflection?: string;
   skipped?: boolean;
 }): Promise<WellbeingEntry> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("wellbeing_entries")
     .insert({
       user_id: input.userId,
@@ -40,7 +40,7 @@ export async function listJournalEntries(
   userId: string,
   search?: string,
 ): Promise<JournalEntry[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("journal_entries")
     .select("*")
     .eq("user_id", userId)
@@ -58,7 +58,7 @@ export async function listJournalEntries(
 }
 
 export async function getJournalEntry(id: string): Promise<JournalEntry | null> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("journal_entries")
     .select("*")
     .eq("id", id)
@@ -75,7 +75,7 @@ export async function upsertJournalEntry(input: {
   tags: string[];
 }): Promise<JournalEntry> {
   if (input.id) {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from("journal_entries")
       .update({
         title: input.title.trim(),
@@ -90,7 +90,7 @@ export async function upsertJournalEntry(input: {
     return data;
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("journal_entries")
     .insert({
       user_id: input.userId,
@@ -105,7 +105,7 @@ export async function upsertJournalEntry(input: {
 }
 
 export async function deleteJournalEntry(id: string, userId: string) {
-  const { error } = await supabase
+  const { error } = await api
     .from("journal_entries")
     .delete()
     .eq("id", id)
@@ -114,7 +114,7 @@ export async function deleteJournalEntry(id: string, userId: string) {
 }
 
 export async function generateReflectionPrompt(theme?: string) {
-  const { data, error } = await supabase.functions.invoke(
+  const { data, error } = await api.functions.invoke(
     "generate-reflection-prompt",
     { body: { theme } },
   );

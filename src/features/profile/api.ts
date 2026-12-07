@@ -1,7 +1,7 @@
-import { supabase, type Profile } from "@/lib/supabase";
+import { api, type Profile } from "@/lib/api";
 
 export async function fetchProfile(userId: string): Promise<Profile | null> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("profiles")
     .select("*")
     .eq("id", userId)
@@ -28,7 +28,7 @@ export type CompleteOnboardingInput = {
 };
 
 export async function completeOnboarding(input: CompleteOnboardingInput) {
-  const { error } = await supabase.rpc("complete_onboarding", {
+  const { error } = await api.rpc("complete_onboarding", {
     p_display_name: input.displayName.trim(),
     p_academic_goals: input.academicGoals,
     p_wellbeing_goals: input.wellbeingGoals,

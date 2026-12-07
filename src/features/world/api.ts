@@ -1,14 +1,14 @@
 import {
-  supabase,
+  api,
   type Location,
   type UserLocationUnlock,
   type UserWorldState,
   type UserWorldUnlock,
   type World,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export async function listWorlds(): Promise<World[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("worlds")
     .select("*")
     .order("sort_order");
@@ -17,7 +17,7 @@ export async function listWorlds(): Promise<World[]> {
 }
 
 export async function listLocations(): Promise<Location[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("locations")
     .select("*")
     .order("sort_order");
@@ -28,7 +28,7 @@ export async function listLocations(): Promise<Location[]> {
 export async function listWorldUnlocks(
   userId: string,
 ): Promise<UserWorldUnlock[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("user_world_unlocks")
     .select("*")
     .eq("user_id", userId);
@@ -39,7 +39,7 @@ export async function listWorldUnlocks(
 export async function listLocationUnlocks(
   userId: string,
 ): Promise<UserLocationUnlock[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("user_location_unlocks")
     .select("*")
     .eq("user_id", userId);
@@ -50,7 +50,7 @@ export async function listLocationUnlocks(
 export async function fetchWorldState(
   userId: string,
 ): Promise<UserWorldState | null> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("user_world_state")
     .select("*")
     .eq("user_id", userId)
@@ -62,7 +62,7 @@ export async function fetchWorldState(
 export async function setCurrentLocation(
   locationId: string,
 ): Promise<UserWorldState> {
-  const { data, error } = await supabase.rpc<UserWorldState>("set_current_location", {
+  const { data, error } = await api.rpc<UserWorldState>("set_current_location", {
     p_location_id: locationId,
   });
   if (error) throw error;
@@ -70,7 +70,7 @@ export async function setCurrentLocation(
 }
 
 export async function setCurrentWorld(worldId: string): Promise<UserWorldState> {
-  const { data, error } = await supabase.rpc<UserWorldState>("set_current_world", {
+  const { data, error } = await api.rpc<UserWorldState>("set_current_world", {
     p_world_id: worldId,
   });
   if (error) throw error;

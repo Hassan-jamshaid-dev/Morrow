@@ -8,11 +8,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test:security": "node tests/bundle-secrets.test.mjs && node tests/analytics-privacy.test.mjs && node tests/reward-contracts.test.mjs",
-    "test:security:rls": "node scripts/run-security-rls.mjs",
-    "db:start": "npx supabase start",
-    "db:reset": "npx supabase db reset",
-    "db:lint": "npx supabase db lint"
+    "test:security": "node tests/bundle-secrets.test.mjs && node tests/analytics-privacy.test.mjs && node tests/reward-contracts.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",
@@ -51,6 +47,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "tailwindcss": "3.4.17",
     "typescript": "~6.0.3"
   },

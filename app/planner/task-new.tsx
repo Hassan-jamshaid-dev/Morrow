@@ -4,7 +4,7 @@ import { useDraftStore } from "@/features/offline/drafts";
 import { useMutationQueue } from "@/features/offline/mutationQueue";
 import { addDays } from "@/features/planner/dates";
 import { usePlannerMutations, useSubjects } from "@/features/planner/hooks";
-import type { Task } from "@/lib/supabase";
+import type { Task } from "@/lib/api";
 import { colors, fonts } from "@/theme";
 import { onlineManager } from "@tanstack/react-query";
 import { useRouter } from "expo-router";

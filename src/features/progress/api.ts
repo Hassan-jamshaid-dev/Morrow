@@ -1,14 +1,14 @@
 import {
-  supabase,
+  api,
   type PlayerProgress,
   type Skill,
   type Transaction,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export async function fetchPlayerProgress(
   userId: string,
 ): Promise<PlayerProgress | null> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("player_progress")
     .select("*")
     .eq("user_id", userId)
@@ -18,7 +18,7 @@ export async function fetchPlayerProgress(
 }
 
 export async function fetchSkills(userId: string): Promise<Skill[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("skills")
     .select("*")
     .eq("user_id", userId)
@@ -31,7 +31,7 @@ export async function fetchRecentTransactions(
   userId: string,
   limit = 20,
 ): Promise<Transaction[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("transactions")
     .select("*")
     .eq("user_id", userId)

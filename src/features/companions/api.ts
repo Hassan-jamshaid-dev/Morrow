@@ -1,7 +1,7 @@
-import { supabase, type CompanionCharacter, type CompanionProfile } from "@/lib/supabase";
+import { api, type CompanionCharacter, type CompanionProfile } from "@/lib/api";
 
 export async function listCompanionCharacters(): Promise<CompanionCharacter[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("companion_characters")
     .select("*")
     .eq("is_available", true)
@@ -11,7 +11,7 @@ export async function listCompanionCharacters(): Promise<CompanionCharacter[]> {
 }
 
 export async function listUnlockedCompanions(): Promise<CompanionCharacter[]> {
-  const { data, error } = await supabase.rpc("list_unlocked_companions");
+  const { data, error } = await api.rpc("list_unlocked_companions");
   if (error) throw error;
   return (data ?? []) as CompanionCharacter[];
 }
@@ -19,7 +19,7 @@ export async function listUnlockedCompanions(): Promise<CompanionCharacter[]> {
 export async function setActiveCompanion(
   companionId: string,
 ): Promise<CompanionProfile> {
-  const { data, error } = await supabase.rpc("set_active_companion", {
+  const { data, error } = await api.rpc("set_active_companion", {
     p_companion_id: companionId,
   });
   if (error) throw error;

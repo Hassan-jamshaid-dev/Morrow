@@ -6,7 +6,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { completeHabit } from "@/features/habits/api";
 import { createTask } from "@/features/planner/api";
 import { useDraftStore } from "@/features/offline/drafts";
-import { supabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 
 export type QueuedMutation =
   | {
@@ -78,7 +78,7 @@ export async function flushMutationQueue() {
           idempotencyKey: item.idempotencyKey,
         });
       } else if (item.type === "complete_goal") {
-        const { error } = await supabase.rpc("complete_goal", {
+        const { error } = await api.rpc("complete_goal", {
           p_goal_id: item.goalId,
           p_idempotency_key: item.idempotencyKey,
         });

@@ -1,6 +1,6 @@
 import { PressableScale } from "@/components/ui";
 import { colors, fonts, radii } from "@/theme";
-import type { Task } from "@/lib/supabase";
+import type { Task } from "@/lib/api";
 import { useEffect } from "react";
 import { Text, View } from "react-native";
 import Animated, {

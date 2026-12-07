@@ -1,7 +1,7 @@
-import { supabase, type Goal, type GoalCompletion } from "@/lib/supabase";
+import { api, type Goal, type GoalCompletion } from "@/lib/api";
 
 export async function listGoals(userId: string): Promise<Goal[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("goals")
     .select("*")
     .eq("user_id", userId)
@@ -19,7 +19,7 @@ export async function createGoal(input: {
   targetCount?: number;
   reminderEnabled?: boolean;
 }): Promise<Goal> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("goals")
     .insert({
       user_id: input.userId,
@@ -36,7 +36,7 @@ export async function createGoal(input: {
 }
 
 export async function archiveGoal(id: string) {
-  const { error } = await supabase
+  const { error } = await api
     .from("goals")
     .update({ archived: true })
     .eq("id", id);
@@ -44,7 +44,7 @@ export async function archiveGoal(id: string) {
 }
 
 export async function completeGoal(goalId: string, idempotencyKey?: string) {
-  const { data, error } = await supabase.rpc("complete_goal", {
+  const { data, error } = await api.rpc("complete_goal", {
     p_goal_id: goalId,
     p_idempotency_key: idempotencyKey,
   });
@@ -55,7 +55,7 @@ export async function completeGoal(goalId: string, idempotencyKey?: string) {
 export async function listGoalCompletions(
   userId: string,
 ): Promise<GoalCompletion[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("goal_completions")
     .select("*")
     .eq("user_id", userId)
@@ -66,7 +66,7 @@ export async function listGoalCompletions(
 }
 
 export async function fetchGoalDayStatuses(monthStart: string) {
-  const { data, error } = await supabase.rpc("goal_day_statuses", {
+  const { data, error } = await api.rpc("goal_day_statuses", {
     p_month_start: monthStart,
   });
   if (error) throw error;

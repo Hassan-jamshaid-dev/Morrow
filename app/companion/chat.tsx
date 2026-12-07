@@ -90,7 +90,7 @@ export default function CompanionChatScreen() {
         "Companion unavailable",
         error instanceof Error
           ? error.message
-          : "Deploy companion-chat and set OPENAI_API_KEY to enable AI replies.",
+          : "The AI service is unavailable. Check the FastAPI configuration and try again.",
       );
     } finally {
       setPending(false);

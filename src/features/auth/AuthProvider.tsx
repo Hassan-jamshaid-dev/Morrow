@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { useEffect, type ReactNode } from "react";
 
 import { useAuthStore } from "./store";
@@ -14,7 +14,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth.getSession().then(({ data }) => {
+    api.auth.getSession().then(({ data }) => {
       if (!mounted) return;
       setSession(data.session);
       setInitialized(true);
@@ -22,7 +22,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = api.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setInitialized(true);
     });

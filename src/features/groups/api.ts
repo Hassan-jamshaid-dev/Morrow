@@ -1,18 +1,18 @@
 import {
-  supabase,
+  api,
   type StudyGroup,
   type StudyGroupMember,
   type StudyGroupTask,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export async function listMyGroups(): Promise<StudyGroup[]> {
-  const { data, error } = await supabase.rpc("list_my_study_groups");
+  const { data, error } = await api.rpc("list_my_study_groups");
   if (error) throw error;
   return (data ?? []) as StudyGroup[];
 }
 
 export async function createGroup(name: string) {
-  const { data, error } = await supabase.rpc("create_study_group", {
+  const { data, error } = await api.rpc("create_study_group", {
     p_name: name,
   });
   if (error) throw error;
@@ -20,7 +20,7 @@ export async function createGroup(name: string) {
 }
 
 export async function joinGroup(inviteCode: string): Promise<StudyGroup> {
-  const { data, error } = await supabase.rpc("join_study_group", {
+  const { data, error } = await api.rpc("join_study_group", {
     p_invite_code: inviteCode,
   });
   if (error) throw error;
@@ -28,7 +28,7 @@ export async function joinGroup(inviteCode: string): Promise<StudyGroup> {
 }
 
 export async function listMembers(groupId: string): Promise<StudyGroupMember[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("study_group_members")
     .select("*")
     .eq("group_id", groupId)
@@ -38,7 +38,7 @@ export async function listMembers(groupId: string): Promise<StudyGroupMember[]> 
 }
 
 export async function listGroupTasks(groupId: string): Promise<StudyGroupTask[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("study_group_tasks")
     .select("*")
     .eq("group_id", groupId)
@@ -53,7 +53,7 @@ export async function createGroupTask(input: {
   title: string;
   dueAt?: string | null;
 }): Promise<StudyGroupTask> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("study_group_tasks")
     .insert({
       group_id: input.groupId,

@@ -1,13 +1,13 @@
 import {
-  supabase,
+  api,
   type EventChallenge,
   type SeasonalEvent,
   type UserEventProgress,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export async function listActiveEvents(): Promise<SeasonalEvent[]> {
   const now = new Date().toISOString();
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("seasonal_events")
     .select("*")
     .eq("is_active", true)
@@ -21,7 +21,7 @@ export async function listActiveEvents(): Promise<SeasonalEvent[]> {
 export async function listEventChallenges(
   eventId: string,
 ): Promise<EventChallenge[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("event_challenges")
     .select("*")
     .eq("event_id", eventId)
@@ -33,7 +33,7 @@ export async function listEventChallenges(
 export async function listMyEventProgress(
   userId: string,
 ): Promise<UserEventProgress[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("user_event_progress")
     .select("*")
     .eq("user_id", userId);
@@ -42,7 +42,7 @@ export async function listMyEventProgress(
 }
 
 export async function completeEventChallenge(challengeId: string) {
-  const { data, error } = await supabase.rpc("complete_event_challenge", {
+  const { data, error } = await api.rpc("complete_event_challenge", {
     p_challenge_id: challengeId,
   });
   if (error) throw error;

@@ -1,11 +1,11 @@
 import {
-  supabase,
+  api,
   type Challenge,
   type UserChallengeProgress,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export async function listChallenges(): Promise<Challenge[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("challenges")
     .select("*")
     .eq("is_active", true)
@@ -17,7 +17,7 @@ export async function listChallenges(): Promise<Challenge[]> {
 export async function listChallengeProgress(
   userId: string,
 ): Promise<UserChallengeProgress[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("user_challenge_progress")
     .select("*")
     .eq("user_id", userId)

@@ -1,6 +1,6 @@
 import { Button, Chip, Screen, TextField } from "@/components/ui";
 import { useGoalMutations } from "@/features/goals/hooks";
-import type { Goal } from "@/lib/supabase";
+import type { Goal } from "@/lib/api";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";

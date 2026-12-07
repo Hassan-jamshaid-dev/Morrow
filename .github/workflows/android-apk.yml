@@ -65,13 +65,10 @@ jobs:
 
       - name: Set Expo public env
         run: |
-          if [ -z "$URL" ]; then URL="https://placeholder.supabase.co"; fi
-          if [ -z "$KEY" ]; then KEY="placeholder-anon-key"; fi
-          echo "EXPO_PUBLIC_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
-          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
+          if [ -z "$URL" ]; then URL="https://api.example.invalid"; fi
+          echo "EXPO_PUBLIC_API_URL=$URL" >> "$GITHUB_ENV"
         env:
-          URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
-          KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          URL: ${{ vars.EXPO_PUBLIC_API_URL || secrets.EXPO_PUBLIC_API_URL }}
 
       - name: Expo prebuild Android
         env:

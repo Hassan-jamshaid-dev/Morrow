@@ -7,7 +7,7 @@ import {
   useSubjects,
   useTask,
 } from "@/features/planner/hooks";
-import type { Task } from "@/lib/supabase";
+import type { Task } from "@/lib/api";
 import { colors, fonts } from "@/theme";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";

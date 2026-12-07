@@ -1,14 +1,14 @@
 import {
-  supabase,
+  api,
   type HomePlacement,
   type ShopItem,
-} from "@/lib/supabase";
+} from "@/lib/api";
 
 export async function listHomePlacements(
   userId: string,
   locationId?: string | null,
 ): Promise<HomePlacement[]> {
-  let query = supabase
+  let query = api
     .from("home_placements")
     .select("*")
     .eq("user_id", userId)
@@ -29,7 +29,7 @@ export async function placeDecoration(input: {
   positionX?: number;
   positionY?: number;
 }): Promise<HomePlacement> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("home_placements")
     .upsert(
       {
@@ -49,7 +49,7 @@ export async function placeDecoration(input: {
 }
 
 export async function removeDecoration(placementId: string) {
-  const { error } = await supabase
+  const { error } = await api
     .from("home_placements")
     .delete()
     .eq("id", placementId);
@@ -65,7 +65,7 @@ export async function listPlacementsWithItems(
   const placements = await listHomePlacements(userId, locationId);
   if (placements.length === 0) return [];
   const ids = [...new Set(placements.map((p) => p.item_id))];
-  const { data: items, error } = await supabase
+  const { data: items, error } = await api
     .from("shop_items")
     .select("*")
     .in("id", ids);

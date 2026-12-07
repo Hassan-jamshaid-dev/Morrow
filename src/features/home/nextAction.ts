@@ -1,4 +1,4 @@
-import type { Challenge, Habit, Task } from "@/lib/supabase";
+import type { Challenge, Habit, Task } from "@/lib/api";
 
 export type NextAction = {
   title: string;

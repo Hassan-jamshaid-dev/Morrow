@@ -1,9 +1,9 @@
-import { supabase, type FocusSession } from "@/lib/supabase";
+import { api, type FocusSession } from "@/lib/api";
 
 export async function getActiveFocusSession(
   userId: string,
 ): Promise<FocusSession | null> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("focus_sessions")
     .select("*")
     .eq("user_id", userId)
@@ -18,7 +18,7 @@ export async function getActiveFocusSession(
 export async function listFocusHistory(
   userId: string,
 ): Promise<FocusSession[]> {
-  const { data, error } = await supabase
+  const { data, error } = await api
     .from("focus_sessions")
     .select("*")
     .eq("user_id", userId)
@@ -34,7 +34,7 @@ export async function startFocusSession(input: {
   subjectId?: string | null;
   idempotencyKey?: string;
 }): Promise<FocusSession> {
-  const { data, error } = await supabase.rpc<FocusSession>("start_focus_session", {
+  const { data, error } = await api.rpc<FocusSession>("start_focus_session", {
     p_planned_seconds: input.plannedSeconds,
     p_subject_id: input.subjectId ?? undefined,
     p_idempotency_key: input.idempotencyKey,
@@ -44,7 +44,7 @@ export async function startFocusSession(input: {
 }
 
 export async function pauseFocusSession(sessionId: string): Promise<FocusSession> {
-  const { data, error } = await supabase.rpc<FocusSession>("pause_focus_session", {
+  const { data, error } = await api.rpc<FocusSession>("pause_focus_session", {
     p_session_id: sessionId,
   });
   if (error) throw error;
@@ -52,7 +52,7 @@ export async function pauseFocusSession(sessionId: string): Promise<FocusSession
 }
 
 export async function resumeFocusSession(sessionId: string): Promise<FocusSession> {
-  const { data, error } = await supabase.rpc<FocusSession>("resume_focus_session", {
+  const { data, error } = await api.rpc<FocusSession>("resume_focus_session", {
     p_session_id: sessionId,
   });
   if (error) throw error;
@@ -63,7 +63,7 @@ export async function finishFocusSession(input: {
   sessionId: string;
   idempotencyKey?: string;
 }) {
-  const { data, error } = await supabase.rpc("finish_focus_session", {
+  const { data, error } = await api.rpc("finish_focus_session", {
     p_session_id: input.sessionId,
     p_idempotency_key: input.idempotencyKey,
   });
@@ -72,7 +72,7 @@ export async function finishFocusSession(input: {
 }
 
 export async function cancelFocusSession(sessionId: string): Promise<FocusSession> {
-  const { data, error } = await supabase.rpc<FocusSession>("cancel_focus_session", {
+  const { data, error } = await api.rpc<FocusSession>("cancel_focus_session", {
     p_session_id: sessionId,
   });
   if (error) throw error;
