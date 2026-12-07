@@ -52,4 +52,6 @@ yarn-error.*
 /dist-apk/
 
 eas-build-status.json
+eas-err.json
+raw-eas.json
 
