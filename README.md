@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon.png" alt="Morrow app icon" width="160" height="160" />
+  <img src="assets/branding/morrow-hero.png" alt="Morrow — owl in a purple cape with floating castle" width="420" />
 </p>
 
 <h1 align="center">Morrow</h1>
@@ -224,7 +224,8 @@ Product screenshots are **not** in the repository yet. Shipping brand assets tod
 
 | Asset | Path |
 | --- | --- |
-| App icon (hero above) | [`assets/icon.png`](assets/icon.png) |
+| README hero | [`assets/branding/morrow-hero.png`](assets/branding/morrow-hero.png) |
+| App icon | [`assets/icon.png`](assets/icon.png) |
 | Splash | [`assets/splash-icon.png`](assets/splash-icon.png) |
 | Adaptive icons | `assets/android-icon-*.png` |
 | Web favicon | [`assets/favicon.png`](assets/favicon.png) |
