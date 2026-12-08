@@ -26,6 +26,9 @@ type LivingWorldOwlProps = {
 /**
  * Painted-owl life layer: soft breathe/bob/tilt, shadow pulse, chirp ticks,
  * tap squash-stretch + sparkle burst — sits on the mockup composition frame.
+ *
+ * Idle motion uses one SV set; tap / celebrate uses a separate SV set so
+ * React Compiler immutability rules stay happy with Reanimated.
  */
 export function LivingWorldOwl({
   sceneWidth,
@@ -35,15 +38,20 @@ export function LivingWorldOwl({
   const setOwlState = useCelebrationBus((s) => s.setOwlState);
   const busOwl = useCelebrationBus((s) => s.owlState);
   const [burstKey, setBurstKey] = useState(0);
+  const [burstActive, setBurstActive] = useState(false);
 
   const bob = useSharedValue(0);
   const breathe = useSharedValue(1);
   const tilt = useSharedValue(0);
-  const squash = useSharedValue(1);
-  const stretchY = useSharedValue(1);
   const shadow = useSharedValue(0.35);
   const chirp = useSharedValue(0);
   const glow = useSharedValue(0.2);
+
+  // Separate channel for tap / celebrate reactions
+  const reactX = useSharedValue(1);
+  const reactY = useSharedValue(1);
+  const reactBob = useSharedValue(0);
+  const reactTilt = useSharedValue(0);
 
   const frame = WORLD_LAYOUT.owlFrame;
   const left = frame.left * sceneWidth;
@@ -85,7 +93,6 @@ export function LivingWorldOwl({
       -1,
       true,
     );
-    // Randomized-feeling micro tilts via long sequenced look-around
     tilt.value = withRepeat(
       withSequence(
         withTiming(0, { duration: 1600 }),
@@ -134,68 +141,82 @@ export function LivingWorldOwl({
     );
   }, [bob, breathe, chirp, glow, reduced, shadow, tilt]);
 
-  // Celebrate when progression bus says so
+  // Celebrate when progression bus says so — defer setState + drive react SVs
   useEffect(() => {
     if (reduced) return;
     if (
-      busOwl === "celebrating" ||
-      busOwl === "excited" ||
-      busOwl === "happy"
+      busOwl !== "celebrating" &&
+      busOwl !== "excited" &&
+      busOwl !== "happy"
     ) {
-      squash.value = withSequence(
-        withTiming(1.12, { duration: 140 }),
-        withSpring(0.92, { damping: 6, stiffness: 180 }),
-        withSpring(1.08, { damping: 8, stiffness: 160 }),
-        withSpring(1, { damping: 10, stiffness: 140 }),
-      );
-      stretchY.value = withSequence(
-        withTiming(0.88, { duration: 120 }),
-        withTiming(1.14, { duration: 160 }),
-        withSpring(1, { damping: 9, stiffness: 150 }),
-      );
-      setBurstKey((k) => k + 1);
-    }
-  }, [busOwl, reduced, squash, stretchY]);
-
-  const onTap = useCallback(() => {
-    setOwlState("happy");
-    setBurstKey((k) => k + 1);
-    if (reduced) {
-      setTimeout(() => setOwlState("idle"), 900);
       return;
     }
-    // Squash → stretch → excited bounce
-    squash.value = withSequence(
+
+    reactX.value = withSequence(
+      withTiming(1.12, { duration: 140 }),
+      withSpring(0.92, { damping: 6, stiffness: 180 }),
+      withSpring(1.08, { damping: 8, stiffness: 160 }),
+      withSpring(1, { damping: 10, stiffness: 140 }),
+    );
+    reactY.value = withSequence(
+      withTiming(0.88, { duration: 120 }),
+      withTiming(1.14, { duration: 160 }),
+      withSpring(1, { damping: 9, stiffness: 150 }),
+    );
+
+    const t = setTimeout(() => {
+      setBurstKey((k) => k + 1);
+      setBurstActive(true);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [busOwl, reactX, reactY, reduced]);
+
+  const playTapReaction = useCallback(() => {
+    cancelAnimation(reactX);
+    cancelAnimation(reactY);
+    cancelAnimation(reactBob);
+    cancelAnimation(reactTilt);
+
+    reactX.value = withSequence(
       withTiming(1.18, { duration: 90, easing: Easing.out(Easing.quad) }),
       withTiming(0.86, { duration: 110 }),
       withSpring(1.1, { damping: 7, stiffness: 200 }),
       withSpring(0.96, { damping: 8, stiffness: 170 }),
       withSpring(1, { damping: 10, stiffness: 150 }),
     );
-    stretchY.value = withSequence(
+    reactY.value = withSequence(
       withTiming(0.82, { duration: 90 }),
       withTiming(1.18, { duration: 130 }),
       withSpring(1, { damping: 9, stiffness: 160 }),
     );
-    bob.value = withSequence(
+    reactBob.value = withSequence(
       withTiming(-16, { duration: 160, easing: Easing.out(Easing.cubic) }),
       withSpring(0, { damping: 8, stiffness: 140 }),
     );
-    tilt.value = withSequence(
+    reactTilt.value = withSequence(
       withTiming(-10, { duration: 120 }),
       withTiming(10, { duration: 140 }),
       withTiming(-6, { duration: 120 }),
       withSpring(0, { damping: 10, stiffness: 120 }),
     );
-    setTimeout(() => setOwlState("idle"), 1400);
-  }, [bob, reduced, setOwlState, squash, stretchY, tilt]);
+  }, [reactBob, reactTilt, reactX, reactY]);
+
+  const onTap = useCallback(() => {
+    setOwlState("happy");
+    setBurstKey((k) => k + 1);
+    setBurstActive(true);
+    if (!reduced) {
+      playTapReaction();
+    }
+    setTimeout(() => setOwlState("idle"), reduced ? 900 : 1400);
+  }, [playTapReaction, reduced, setOwlState]);
 
   const owlStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateY: bob.value },
-      { scaleX: squash.value },
-      { scaleY: stretchY.value * breathe.value },
-      { rotate: `${tilt.value}deg` },
+      { translateY: bob.value + reactBob.value },
+      { scaleX: reactX.value },
+      { scaleY: reactY.value * breathe.value },
+      { rotate: `${tilt.value + reactTilt.value}deg` },
     ],
   }));
 
@@ -309,8 +330,8 @@ export function LivingWorldOwl({
       <SparkleField
         key={burstKey}
         mode="burst"
-        active={burstKey > 0}
-        count={14}
+        active={burstActive && burstKey > 0}
+        count={16}
         seed={burstKey + 11}
       />
     </View>
