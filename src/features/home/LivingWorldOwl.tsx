@@ -141,7 +141,59 @@ export function LivingWorldOwl({
     );
   }, [bob, breathe, chirp, glow, reduced, shadow, tilt]);
 
-  // Celebrate when progression bus says so — defer setState + drive react SVs
+  const playTapReaction = useCallback(
+    (kind: "tap" | "celebrate" = "tap") => {
+      cancelAnimation(reactX);
+      cancelAnimation(reactY);
+      cancelAnimation(reactBob);
+      cancelAnimation(reactTilt);
+
+      if (kind === "celebrate") {
+        reactX.value = withSequence(
+          withTiming(1.12, { duration: 140 }),
+          withSpring(0.92, { damping: 6, stiffness: 180 }),
+          withSpring(1.08, { damping: 8, stiffness: 160 }),
+          withSpring(1, { damping: 10, stiffness: 140 }),
+        );
+        reactY.value = withSequence(
+          withTiming(0.88, { duration: 120 }),
+          withTiming(1.14, { duration: 160 }),
+          withSpring(1, { damping: 9, stiffness: 150 }),
+        );
+        reactBob.value = withSequence(
+          withTiming(-20, { duration: 180 }),
+          withSpring(0, { damping: 8, stiffness: 140 }),
+        );
+        return;
+      }
+
+      reactX.value = withSequence(
+        withTiming(1.18, { duration: 90, easing: Easing.out(Easing.quad) }),
+        withTiming(0.86, { duration: 110 }),
+        withSpring(1.1, { damping: 7, stiffness: 200 }),
+        withSpring(0.96, { damping: 8, stiffness: 170 }),
+        withSpring(1, { damping: 10, stiffness: 150 }),
+      );
+      reactY.value = withSequence(
+        withTiming(0.82, { duration: 90 }),
+        withTiming(1.18, { duration: 130 }),
+        withSpring(1, { damping: 9, stiffness: 160 }),
+      );
+      reactBob.value = withSequence(
+        withTiming(-16, { duration: 160, easing: Easing.out(Easing.cubic) }),
+        withSpring(0, { damping: 8, stiffness: 140 }),
+      );
+      reactTilt.value = withSequence(
+        withTiming(-10, { duration: 120 }),
+        withTiming(10, { duration: 140 }),
+        withTiming(-6, { duration: 120 }),
+        withSpring(0, { damping: 10, stiffness: 120 }),
+      );
+    },
+    [reactBob, reactTilt, reactX, reactY],
+  );
+
+  // Celebrate when progression bus says so — timers only (no sync setState / SV writes in effect)
   useEffect(() => {
     if (reduced) return;
     if (
@@ -151,62 +203,20 @@ export function LivingWorldOwl({
     ) {
       return;
     }
-
-    reactX.value = withSequence(
-      withTiming(1.12, { duration: 140 }),
-      withSpring(0.92, { damping: 6, stiffness: 180 }),
-      withSpring(1.08, { damping: 8, stiffness: 160 }),
-      withSpring(1, { damping: 10, stiffness: 140 }),
-    );
-    reactY.value = withSequence(
-      withTiming(0.88, { duration: 120 }),
-      withTiming(1.14, { duration: 160 }),
-      withSpring(1, { damping: 9, stiffness: 150 }),
-    );
-
     const t = setTimeout(() => {
+      playTapReaction("celebrate");
       setBurstKey((k) => k + 1);
       setBurstActive(true);
     }, 0);
     return () => clearTimeout(t);
-  }, [busOwl, reactX, reactY, reduced]);
-
-  const playTapReaction = useCallback(() => {
-    cancelAnimation(reactX);
-    cancelAnimation(reactY);
-    cancelAnimation(reactBob);
-    cancelAnimation(reactTilt);
-
-    reactX.value = withSequence(
-      withTiming(1.18, { duration: 90, easing: Easing.out(Easing.quad) }),
-      withTiming(0.86, { duration: 110 }),
-      withSpring(1.1, { damping: 7, stiffness: 200 }),
-      withSpring(0.96, { damping: 8, stiffness: 170 }),
-      withSpring(1, { damping: 10, stiffness: 150 }),
-    );
-    reactY.value = withSequence(
-      withTiming(0.82, { duration: 90 }),
-      withTiming(1.18, { duration: 130 }),
-      withSpring(1, { damping: 9, stiffness: 160 }),
-    );
-    reactBob.value = withSequence(
-      withTiming(-16, { duration: 160, easing: Easing.out(Easing.cubic) }),
-      withSpring(0, { damping: 8, stiffness: 140 }),
-    );
-    reactTilt.value = withSequence(
-      withTiming(-10, { duration: 120 }),
-      withTiming(10, { duration: 140 }),
-      withTiming(-6, { duration: 120 }),
-      withSpring(0, { damping: 10, stiffness: 120 }),
-    );
-  }, [reactBob, reactTilt, reactX, reactY]);
+  }, [busOwl, playTapReaction, reduced]);
 
   const onTap = useCallback(() => {
     setOwlState("happy");
     setBurstKey((k) => k + 1);
     setBurstActive(true);
     if (!reduced) {
-      playTapReaction();
+      playTapReaction("tap");
     }
     setTimeout(() => setOwlState("idle"), reduced ? 900 : 1400);
   }, [playTapReaction, reduced, setOwlState]);
