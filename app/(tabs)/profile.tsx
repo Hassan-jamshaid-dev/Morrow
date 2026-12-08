@@ -35,11 +35,11 @@ export default function ProfileScreen() {
   }
 
   return (
-    <Screen scroll>
+    <Screen scroll tone="night">
       <Text
         className="mb-2 mt-4"
         style={{
-          color: colors.mistyBlue,
+          color: colors.hudMuted,
           fontFamily: fonts.bodySemibold,
           fontSize: 13,
           letterSpacing: 1.2,
@@ -51,7 +51,7 @@ export default function ProfileScreen() {
       <Text
         className="mb-6"
         style={{
-          color: colors.deepCharcoalPlum,
+          color: colors.hudText,
           fontFamily: fonts.brand,
           fontSize: 34,
         }}
@@ -61,7 +61,7 @@ export default function ProfileScreen() {
 
       {isLoading ? <LoadingBlock label="Loading profile…" /> : null}
 
-      <SoftCard style={{ marginBottom: 20, alignItems: "center" }} elevated>
+      <SoftCard tone="night" style={{ marginBottom: 20, alignItems: "center" }} elevated>
         <AnimatedOwl
           state={owlState === "idle" ? "welcoming" : owlState}
           evolutionStage={companion?.evolution_stage ?? "hatchling"}
@@ -73,7 +73,7 @@ export default function ProfileScreen() {
         <Text
           style={{
             marginTop: 8,
-            color: colors.deepCharcoalPlum,
+            color: colors.hudText,
             fontFamily: fonts.body,
             fontSize: 14,
             lineHeight: 20,

@@ -5,7 +5,7 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 type SoftCardProps = {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
-  tone?: "sand" | "ivory" | "lavender" | "mist";
+  tone?: "sand" | "ivory" | "lavender" | "mist" | "night";
   elevated?: boolean;
   padded?: boolean;
 };
@@ -15,6 +15,7 @@ const tones: Record<NonNullable<SoftCardProps["tone"]>, string> = {
   ivory: colors.warmIvory,
   lavender: `${colors.dreamLavender}33`,
   mist: `${colors.mistyBlue}22`,
+  night: colors.nightGlass,
 };
 
 export function SoftCard({
@@ -32,6 +33,8 @@ export function SoftCard({
           borderRadius: radii.xl,
           padding: padded ? 16 : 0,
           overflow: "hidden",
+          borderWidth: tone === "night" ? 1 : 0,
+          borderColor: tone === "night" ? colors.nightBorder : "transparent",
           ...(elevated ? shadows.soft : null),
         },
         style,

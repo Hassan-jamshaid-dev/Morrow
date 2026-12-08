@@ -41,7 +41,7 @@ export function Screen({
       {scroll ? (
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 96 }}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: 110 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           removeClippedSubviews

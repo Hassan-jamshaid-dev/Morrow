@@ -1,154 +1,242 @@
-import { AnimatedOwl, type OwlState } from "@/features/companion/components/AnimatedOwl";
-import { useEquippedCosmetics } from "@/features/companion/hooks";
-import { useCelebrationBus } from "@/features/progression/celebrationBus";
+import { DailyGoalPill } from "@/features/home/DailyGoalPill";
+import { ExploreWorldsButton } from "@/features/home/ExploreWorldsButton";
+import { HomeHud } from "@/features/home/HomeHud";
+import { LivingWorldOwl } from "@/features/home/LivingWorldOwl";
+import { WORLD_LAYOUT } from "@/features/home/worldLayout";
+import { SparkleField } from "@/features/world/SparkleField";
 import { useHomePlacements, usePlacementMutations } from "@/features/world/placementHooks";
-import { colors, fonts, useReducedMotion } from "@/theme";
-import { useCallback, useState } from "react";
+import { colors, useReducedMotion } from "@/theme";
+import { useEffect, useState } from "react";
 import {
   Alert,
-  ImageBackground,
+  Image,
   Pressable,
+  StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import Animated, {
+  Easing,
   useAnimatedStyle,
   useSharedValue,
-  withSequence,
+  withRepeat,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { DailyGoalPill } from "./DailyGoalPill";
-import { ExploreWorldsButton } from "./ExploreWorldsButton";
-import { HomeHud } from "./HomeHud";
+/** Plate has owl region softened so LivingWorldOwl sprite can breathe on top. */
+const worldBg = require("../../../assets/world/home-night-plate.jpg");
 
-const worldBg = require("../../../assets/world/home-night.jpg");
-
+/**
+ * Home = mockup 2 composition.
+ * Full-bleed painted world + floating HUD / explore / daily goal / living owl.
+ */
 export function WorldHomeScene() {
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
-  const { companion, outfit } = useEquippedCosmetics();
-  const busOwl = useCelebrationBus((s) => s.owlState);
-  const setOwlState = useCelebrationBus((s) => s.setOwlState);
+  const { width: winW, height: winH } = useWindowDimensions();
   const { data: placements = [] } = useHomePlacements();
   const { remove } = usePlacementMutations();
-  const [tapMood, setTapMood] = useState<OwlState | null>(null);
+  const [ready, setReady] = useState(false);
 
-  const bounce = useSharedValue(0);
+  const parallax = useSharedValue(0);
+  const lantern = useSharedValue(0.55);
 
-  const onOwlTap = useCallback(() => {
-    setTapMood("happy");
-    setOwlState("happy");
-    if (!reduced) {
-      bounce.value = withSequence(
-        withTiming(-10, { duration: 140 }),
-        withTiming(0, { duration: 180 }),
-      );
-    }
-    setTimeout(() => setTapMood(null), 1200);
-  }, [bounce, reduced, setOwlState]);
+  useEffect(() => {
+    setReady(true);
+  }, []);
 
-  const owlLift = useAnimatedStyle(() => ({
-    transform: [{ translateY: bounce.value }],
+  useEffect(() => {
+    if (reduced) return;
+    parallax.value = withRepeat(
+      withTiming(1, {
+        duration: 9000,
+        easing: Easing.inOut(Easing.sin),
+      }),
+      -1,
+      true,
+    );
+    lantern.value = withRepeat(
+      withTiming(1, {
+        duration: 3200,
+        easing: Easing.inOut(Easing.sin),
+      }),
+      -1,
+      true,
+    );
+  }, [lantern, parallax, reduced]);
+
+  const worldMotion = useAnimatedStyle(() => ({
+    transform: [
+      { scale: 1.045 },
+      { translateX: (parallax.value - 0.5) * 10 },
+      { translateY: (parallax.value - 0.5) * 6 },
+    ],
   }));
 
-  const owlState = tapMood ?? busOwl;
+  const lanternGlow = useAnimatedStyle(() => ({
+    opacity: 0.18 + lantern.value * 0.22,
+  }));
+
+  // Cover-fit geometry so owl frame maps to on-screen pixels
+  const imgW = WORLD_LAYOUT.homeImage.width;
+  const imgH = WORLD_LAYOUT.homeImage.height;
+  const coverScale = Math.max(winW / imgW, winH / imgH);
+  const drawnW = imgW * coverScale;
+  const drawnH = imgH * coverScale;
+  const offsetX = (winW - drawnW) / 2;
+  const offsetY = (winH - drawnH) / 2;
 
   return (
-    <ImageBackground source={worldBg} style={{ flex: 1 }} resizeMode="cover">
+    <View style={{ flex: 1, backgroundColor: colors.nightDeep }}>
+      <Animated.View
+        style={[StyleSheet.absoluteFill, worldMotion]}
+        pointerEvents="none"
+      >
+        <Image
+          source={worldBg}
+          style={{
+            position: "absolute",
+            left: offsetX - 8,
+            top: offsetY - 8,
+            width: drawnW + 16,
+            height: drawnH + 16,
+          }}
+          resizeMode="cover"
+        />
+      </Animated.View>
+
+      {/* Soft vignette so HUD stays legible without flattening the world */}
       <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundColor: "transparent",
+            borderTopWidth: insets.top + 8,
+            borderTopColor: "rgba(12, 8, 28, 0.28)",
+            borderBottomWidth: 110,
+            borderBottomColor: "rgba(12, 8, 28, 0.35)",
+          },
+        ]}
+      />
+
+      <SparkleField mode="ambient" count={22} seed={42} />
+
+      {/* Warm lantern bloom near treehouse (left mid) */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          {
+            position: "absolute",
+            left: winW * 0.08,
+            top: winH * 0.34,
+            width: 90,
+            height: 90,
+            borderRadius: 50,
+            backgroundColor: "rgba(232, 168, 90, 0.55)",
+          },
+          lanternGlow,
+        ]}
+      />
+
+      {/* Owl life layer aligned to cover-fit world coordinates */}
+      {ready ? (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: "absolute",
+            left: offsetX,
+            top: offsetY,
+            width: drawnW,
+            height: drawnH,
+          }}
+        >
+          <LivingWorldOwl sceneWidth={drawnW} sceneHeight={drawnH} />
+        </View>
+      ) : null}
+
+      {/* Nest decorations */}
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: "absolute",
+          left: offsetX,
+          top: offsetY,
+          width: drawnW,
+          height: drawnH,
+        }}
+      >
+        {placements.map((placement) => (
+          <Pressable
+            key={placement.id}
+            onLongPress={() => {
+              Alert.alert(
+                "Remove decoration?",
+                placement.item?.name ?? "Decor",
+                [
+                  { text: "Cancel", style: "cancel" },
+                  {
+                    text: "Remove",
+                    style: "destructive",
+                    onPress: () => remove.mutateAsync(placement.id),
+                  },
+                ],
+              );
+            }}
+            accessibilityLabel={`${placement.item?.name ?? "Decoration"} — long press to remove`}
+            style={{
+              position: "absolute",
+              left: `${placement.position_x * 100}%`,
+              top: `${placement.position_y * 100}%`,
+              marginLeft: -14,
+              marginTop: -14,
+              zIndex: 5,
+            }}
+          >
+            <View
+              style={{
+                height: 28,
+                width: 28,
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: 14,
+                backgroundColor: placement.item?.accent_color ?? colors.sage,
+                borderWidth: 1,
+                borderColor: "rgba(255,255,255,0.35)",
+              }}
+            >
+              <Text style={{ fontSize: 12 }}>✦</Text>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+
+      <View
+        pointerEvents="box-none"
         style={{
           flex: 1,
-          paddingTop: insets.top + 8,
-          paddingBottom: 88,
+          paddingTop: insets.top + 10,
+          paddingBottom: 92,
           paddingHorizontal: 16,
-          backgroundColor: "rgba(12, 8, 28, 0.18)",
         }}
       >
         <HomeHud />
 
-        <View style={{ marginTop: 14 }}>
+        <View
+          style={{
+            marginTop: Math.max(18, winH * 0.02),
+            alignItems: "flex-end",
+          }}
+        >
           <ExploreWorldsButton />
         </View>
 
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-          {placements.map((placement) => (
-            <Pressable
-              key={placement.id}
-              onLongPress={() => {
-                Alert.alert(
-                  "Remove decoration?",
-                  placement.item?.name ?? "Decor",
-                  [
-                    { text: "Cancel", style: "cancel" },
-                    {
-                      text: "Remove",
-                      style: "destructive",
-                      onPress: () => remove.mutateAsync(placement.id),
-                    },
-                  ],
-                );
-              }}
-              accessibilityLabel={`${placement.item?.name ?? "Decoration"} — long press to remove`}
-              style={{
-                position: "absolute",
-                left: `${placement.position_x * 100}%`,
-                top: `${placement.position_y * 100}%`,
-                marginLeft: -14,
-                marginTop: -14,
-                zIndex: 2,
-              }}
-            >
-              <View
-                style={{
-                  height: 28,
-                  width: 28,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: 14,
-                  backgroundColor: placement.item?.accent_color ?? colors.sage,
-                }}
-              >
-                <Text style={{ fontSize: 12 }}>✦</Text>
-              </View>
-            </Pressable>
-          ))}
-
-          <Pressable
-            onPress={onOwlTap}
-            accessibilityRole="button"
-            accessibilityLabel="Tap your owl"
-            style={{ alignItems: "center" }}
-          >
-            <Animated.View style={owlLift}>
-              <AnimatedOwl
-                state={owlState}
-                evolutionStage={companion?.evolution_stage ?? "hatchling"}
-                outfitColor={outfit?.accent_color ?? colors.dreamLavender}
-                companionVariant={companion?.companion_id ?? "owl"}
-                size={168}
-                showCaption={false}
-              />
-            </Animated.View>
-            <Text
-              style={{
-                marginTop: 8,
-                color: colors.hudMuted,
-                fontFamily: fonts.bodyMedium,
-                fontSize: 13,
-                textShadowColor: "rgba(0,0,0,0.45)",
-                textShadowOffset: { width: 0, height: 1 },
-                textShadowRadius: 4,
-              }}
-            >
-              Tap to say hello
-            </Text>
-          </Pressable>
-        </View>
+        <View style={{ flex: 1 }} />
 
         <DailyGoalPill />
       </View>
-    </ImageBackground>
+    </View>
   );
 }

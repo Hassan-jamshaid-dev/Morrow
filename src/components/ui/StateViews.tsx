@@ -18,7 +18,9 @@ export function LoadingBlock({
         justifyContent: "center",
         borderRadius: radii.xl,
         padding: 28,
-        backgroundColor: colors.softSand,
+        backgroundColor: colors.nightGlass,
+        borderWidth: 1,
+        borderColor: colors.nightBorder,
       }}
     >
       {withOwl ? (
@@ -31,10 +33,10 @@ export function LoadingBlock({
       <Text
         style={{
           marginTop: withOwl ? 0 : 12,
-          color: colors.deepCharcoalPlum,
+          color: colors.hudMuted,
           fontFamily: fonts.body,
           fontSize: 14,
-          opacity: 0.8,
+          opacity: 0.9,
         }}
       >
         {label}
@@ -63,7 +65,9 @@ export function EmptyState({
       style={{
         borderRadius: radii.xl,
         padding: 20,
-        backgroundColor: colors.softSand,
+        backgroundColor: colors.nightGlass,
+        borderWidth: 1,
+        borderColor: colors.nightBorder,
         alignItems: withOwl ? "center" : "flex-start",
       }}
     >
@@ -74,7 +78,7 @@ export function EmptyState({
       ) : null}
       <Text
         style={{
-          color: colors.deepCharcoalPlum,
+          color: colors.hudText,
           fontFamily: fonts.bodySemibold,
           fontSize: 16,
           textAlign: withOwl ? "center" : "left",
@@ -85,11 +89,11 @@ export function EmptyState({
       <Text
         style={{
           marginTop: 8,
-          color: colors.deepCharcoalPlum,
+          color: colors.hudMuted,
           fontFamily: fonts.body,
           fontSize: 14,
           lineHeight: 21,
-          opacity: 0.85,
+          opacity: 0.95,
           textAlign: withOwl ? "center" : "left",
         }}
       >

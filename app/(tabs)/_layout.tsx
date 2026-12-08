@@ -1,37 +1,89 @@
 import { colors, fonts } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import { Platform } from "react-native";
+import { Platform, View, type ColorValue } from "react-native";
+
+function TabIcon({
+  name,
+  focused,
+  color,
+  size,
+  label,
+}: {
+  name: keyof typeof Ionicons.glyphMap;
+  focused: boolean;
+  color: ColorValue;
+  size: number;
+  label: string;
+}) {
+  return (
+    <View
+      style={{
+        alignItems: "center",
+        justifyContent: "center",
+        minWidth: 52,
+        paddingTop: 2,
+      }}
+    >
+      <View
+        style={
+          focused
+            ? {
+                paddingHorizontal: 12,
+                paddingVertical: 6,
+                borderRadius: 14,
+                backgroundColor: "rgba(184, 166, 217, 0.2)",
+                borderWidth: 1,
+                borderColor: "rgba(232, 197, 106, 0.35)",
+                shadowColor: colors.gold,
+                shadowOpacity: 0.35,
+                shadowRadius: 10,
+                shadowOffset: { width: 0, height: 0 },
+              }
+            : undefined
+        }
+      >
+        <Ionicons
+          name={name}
+          color={(typeof color === "string" ? color : undefined) ?? colors.hudMuted}
+          size={size}
+          accessibilityLabel={label}
+        />
+      </View>
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.dreamLavender,
-        tabBarInactiveTintColor: colors.hudMuted,
+        tabBarActiveTintColor: colors.hudText,
+        tabBarInactiveTintColor: "rgba(200, 188, 230, 0.62)",
         tabBarStyle: {
           position: "absolute",
-          left: 12,
-          right: 12,
-          bottom: Platform.OS === "android" ? 10 : 18,
-          height: 64,
-          paddingBottom: 8,
-          paddingTop: 8,
-          borderRadius: 22,
-          backgroundColor: colors.nightGlass,
-          borderTopWidth: 0,
-          borderWidth: 1,
-          borderColor: colors.nightBorder,
-          elevation: 8,
-          shadowColor: colors.nightDeep,
-          shadowOpacity: 0.35,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 6 },
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: Platform.OS === "ios" ? 84 : 70,
+          paddingBottom: Platform.OS === "ios" ? 22 : 10,
+          paddingTop: 10,
+          borderTopLeftRadius: 26,
+          borderTopRightRadius: 26,
+          backgroundColor: "rgba(16, 10, 32, 0.88)",
+          borderTopWidth: 1,
+          borderTopColor: "rgba(184, 166, 217, 0.22)",
+          elevation: 16,
+          shadowColor: "#000",
+          shadowOpacity: 0.45,
+          shadowRadius: 20,
+          shadowOffset: { width: 0, height: -4 },
         },
         tabBarLabelStyle: {
           fontFamily: fonts.bodyMedium,
           fontSize: 11,
+          marginTop: 2,
         },
       }}
     >
@@ -41,11 +93,12 @@ export default function TabsLayout() {
           title: "Home",
           tabBarAccessibilityLabel: "Home tab",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
+            <TabIcon
               name={focused ? "home" : "home-outline"}
-              color={String(color)}
+              focused={focused}
+              color={color}
               size={size}
-              accessibilityLabel="Home"
+              label="Home"
             />
           ),
         }}
@@ -56,11 +109,12 @@ export default function TabsLayout() {
           title: "Planner",
           tabBarAccessibilityLabel: "Planner tab",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
+            <TabIcon
               name={focused ? "calendar" : "calendar-outline"}
-              color={String(color)}
+              focused={focused}
+              color={color}
               size={size}
-              accessibilityLabel="Planner"
+              label="Planner"
             />
           ),
         }}
@@ -71,11 +125,12 @@ export default function TabsLayout() {
           title: "Wellness",
           tabBarAccessibilityLabel: "Wellness tab",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
+            <TabIcon
               name={focused ? "leaf" : "leaf-outline"}
-              color={String(color)}
+              focused={focused}
+              color={color}
               size={size}
-              accessibilityLabel="Wellness"
+              label="Wellness"
             />
           ),
         }}
@@ -86,11 +141,12 @@ export default function TabsLayout() {
           title: "Companion",
           tabBarAccessibilityLabel: "Companion tab",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
+            <TabIcon
               name={focused ? "chatbubble-ellipses" : "chatbubble-ellipses-outline"}
-              color={String(color)}
+              focused={focused}
+              color={color}
               size={size}
-              accessibilityLabel="Companion"
+              label="Companion"
             />
           ),
         }}
@@ -101,11 +157,12 @@ export default function TabsLayout() {
           title: "Profile",
           tabBarAccessibilityLabel: "Profile tab",
           tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
+            <TabIcon
               name={focused ? "person" : "person-outline"}
-              color={String(color)}
+              focused={focused}
+              color={color}
               size={size}
-              accessibilityLabel="Profile"
+              label="Profile"
             />
           ),
         }}

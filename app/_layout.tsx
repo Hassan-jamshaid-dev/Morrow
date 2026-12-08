@@ -69,7 +69,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     return (
       <View
         className="flex-1 items-center justify-center"
-        style={{ backgroundColor: colors.warmIvory }}
+        style={{ backgroundColor: colors.nightDeep }}
       >
         <ActivityIndicator color={colors.dreamLavender} size="large" />
       </View>
@@ -99,7 +99,7 @@ export default function RootLayout() {
     return (
       <View
         className="flex-1 items-center justify-center"
-        style={{ backgroundColor: colors.warmIvory }}
+        style={{ backgroundColor: colors.nightDeep }}
       >
         <ActivityIndicator color={colors.dreamLavender} size="large" />
       </View>
@@ -115,6 +115,8 @@ export default function RootLayout() {
             headerShown: false,
             contentStyle: { backgroundColor: colors.nightDeep },
             headerTitleStyle: { fontFamily: fonts.heading },
+            animation: "fade_from_bottom",
+            animationDuration: 380,
           }}
         >
           <Stack.Screen name="(tabs)" />

@@ -20,11 +20,11 @@ export default function CompanionScreen() {
     location?.accent_color ?? background?.accent_color ?? colors.softSand;
 
   return (
-    <Screen scroll>
+    <Screen scroll tone="night">
       <View className="mb-2 mt-4 flex-row items-center justify-between">
         <Text
           style={{
-            color: colors.mistyBlue,
+            color: colors.hudMuted,
             fontFamily: fonts.bodySemibold,
             fontSize: 13,
             letterSpacing: 1.2,
@@ -38,7 +38,7 @@ export default function CompanionScreen() {
       <Text
         className="mb-5"
         style={{
-          color: colors.deepCharcoalPlum,
+          color: colors.hudText,
           fontFamily: fonts.brand,
           fontSize: 34,
         }}
@@ -54,7 +54,7 @@ export default function CompanionScreen() {
       <Text
         className="mb-5 text-center"
         style={{
-          color: colors.deepCharcoalPlum,
+          color: colors.hudText,
           fontFamily: fonts.body,
           fontSize: 14,
           opacity: 0.8,
@@ -73,7 +73,7 @@ export default function CompanionScreen() {
       >
         <Text
           style={{
-            color: colors.deepCharcoalPlum,
+            color: colors.hudText,
             fontFamily: fonts.body,
             fontSize: 15,
             lineHeight: 22,
@@ -85,7 +85,7 @@ export default function CompanionScreen() {
         <Text
           className="mt-3"
           style={{
-            color: colors.mistyBlue,
+            color: colors.hudMuted,
             fontFamily: fonts.bodyMedium,
             fontSize: 13,
           }}

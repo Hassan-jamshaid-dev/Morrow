@@ -1,14 +1,44 @@
-import { PressableScale, ProgressBar } from "@/components/ui";
+import { PressableScale } from "@/components/ui";
+import { SpringXpBar } from "@/features/home/SpringXpBar";
 import { useGoalCompletions, useGoals } from "@/features/goals/hooks";
-import { colors, fonts, radii, shadows } from "@/theme";
+import { colors, fonts, radii, shadows, useReducedMotion } from "@/theme";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Text, View } from "react-native";
+import Animated, {
+  Easing,
+  FadeInUp,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
 
 export function DailyGoalPill() {
   const router = useRouter();
+  const reduced = useReducedMotion();
   const { data: goals = [] } = useGoals();
   const { data: completions = [] } = useGoalCompletions();
+  const pulse = useSharedValue(0);
+
+  useEffect(() => {
+    if (reduced) return;
+    pulse.value = withRepeat(
+      withTiming(1, {
+        duration: 2400,
+        easing: Easing.inOut(Easing.sin),
+      }),
+      -1,
+      true,
+    );
+  }, [pulse, reduced]);
+
+  const ctaGlow = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 + pulse.value * 0.04 }],
+    shadowOpacity: 0.35 + pulse.value * 0.25,
+  }));
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -35,111 +65,145 @@ export function DailyGoalPill() {
 
   const title =
     total === 0
-      ? "Set a daily goal"
+      ? "Daily Goal"
       : completed >= total
         ? "Daily goals complete"
         : "Daily Goal";
 
   const subtitle =
     total === 0
-      ? "One gentle intention for today"
+      ? "Set a gentle intention for today"
       : completed >= total
         ? "Nice work — soft progress counts"
-        : `Complete ${total} goal${total === 1 ? "" : "s"} today`;
+        : `Complete ${total} task${total === 1 ? "" : "s"} today`;
 
   return (
-    <PressableScale
-      onPress={() => router.push(total === 0 ? "/goals/new" : "/goals")}
-      accessibilityLabel={title}
-      scaleTo={0.98}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 12,
-        borderRadius: radii.xl,
-        paddingHorizontal: 14,
-        paddingVertical: 14,
-        backgroundColor: colors.nightGlass,
-        borderWidth: 1,
-        borderColor: colors.nightBorder,
-        ...shadows.lift,
-      }}
-    >
-      <View
+    <Animated.View entering={FadeInUp.duration(560).delay(260).springify()}>
+      <PressableScale
+        onPress={() => router.push(total === 0 ? "/goals/new" : "/goals")}
+        accessibilityLabel={title}
+        scaleTo={0.985}
         style={{
-          width: 40,
-          height: 40,
-          borderRadius: 14,
+          flexDirection: "row",
           alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "rgba(232, 197, 106, 0.18)",
+          gap: 12,
+          borderRadius: radii.xl,
+          paddingHorizontal: 14,
+          paddingVertical: 13,
+          backgroundColor: "rgba(16, 10, 32, 0.62)",
+          borderWidth: 1,
+          borderColor: "rgba(184, 166, 217, 0.28)",
+          ...shadows.lift,
         }}
       >
-        <Text style={{ fontSize: 18 }}>✨</Text>
-      </View>
+        <View
+          style={{
+            width: 42,
+            height: 42,
+            borderRadius: 14,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "rgba(224, 168, 92, 0.2)",
+            borderWidth: 1,
+            borderColor: "rgba(224, 168, 92, 0.45)",
+          }}
+        >
+          <Ionicons name="calendar" size={18} color={colors.coinAmber} />
+          <View style={{ position: "absolute", right: 6, top: 6 }}>
+            <Ionicons name="star" size={9} color={colors.goldSoft} />
+          </View>
+        </View>
 
-      <View style={{ flex: 1 }}>
-        <Text
-          style={{
-            color: colors.hudText,
-            fontFamily: fonts.bodySemibold,
-            fontSize: 15,
-          }}
-        >
-          {title}
-        </Text>
-        <Text
-          style={{
-            marginTop: 2,
-            color: colors.hudMuted,
-            fontFamily: fonts.body,
-            fontSize: 13,
-          }}
-        >
-          {subtitle}
-        </Text>
-        {total > 0 ? (
-          <View style={{ marginTop: 8 }}>
-            <ProgressBar
-              progress={ratio}
-              color={colors.coinAmber}
-              trackColor={colors.xpTrack}
-              height={6}
-            />
+        <View style={{ flex: 1 }}>
+          <View
+            style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+          >
+            <Ionicons name="sparkles" size={12} color={colors.goldSoft} />
             <Text
               style={{
-                marginTop: 4,
-                color: colors.hudMuted,
-                fontFamily: fonts.bodyMedium,
-                fontSize: 11,
+                color: colors.goldSoft,
+                fontFamily: fonts.bodySemibold,
+                fontSize: 14,
               }}
             >
-              {completed} / {total}
+              {title}
             </Text>
           </View>
-        ) : null}
-      </View>
+          <View
+            style={{
+              marginTop: 3,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+            }}
+          >
+            <Text
+              style={{
+                flex: 1,
+                color: colors.hudMuted,
+                fontFamily: fonts.body,
+                fontSize: 12.5,
+              }}
+              numberOfLines={1}
+            >
+              {subtitle}
+            </Text>
+            {total > 0 ? (
+              <Text
+                style={{
+                  color: colors.hudText,
+                  fontFamily: fonts.bodySemibold,
+                  fontSize: 12,
+                }}
+              >
+                {completed} / {total}
+              </Text>
+            ) : null}
+          </View>
+          {total > 0 ? (
+            <View style={{ marginTop: 7 }}>
+              <SpringXpBar
+                progress={ratio}
+                height={6}
+                colors={["#E0A85C", "#F0C4A0", "#E8C56A"]}
+              />
+            </View>
+          ) : (
+            <View style={{ marginTop: 7 }}>
+              <View
+                style={{
+                  height: 6,
+                  borderRadius: radii.pill,
+                  backgroundColor: colors.xpTrack,
+                }}
+              />
+            </View>
+          )}
+        </View>
 
-      <View
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: colors.ctaPeach,
-        }}
-      >
-        <Text
-          style={{
-            color: colors.nightDeep,
-            fontFamily: fonts.bodySemibold,
-            fontSize: 16,
-          }}
-        >
-          ›
-        </Text>
-      </View>
-    </PressableScale>
+        <Animated.View style={ctaGlow}>
+          <LinearGradient
+            colors={["#F0C4A0", colors.ctaPeach, "#D4926A"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              alignItems: "center",
+              justifyContent: "center",
+              ...shadows.goldGlow,
+            }}
+          >
+            <Ionicons
+              name="arrow-forward"
+              size={18}
+              color={colors.nightDeep}
+            />
+          </LinearGradient>
+        </Animated.View>
+      </PressableScale>
+    </Animated.View>
   );
 }

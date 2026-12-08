@@ -36,8 +36,8 @@ const variantStyles: Record<
   },
   ghost: {
     backgroundColor: "transparent",
-    color: colors.deepCharcoalPlum,
-    borderColor: colors.softSand,
+    color: colors.hudText,
+    borderColor: colors.nightBorder,
   },
 };
 

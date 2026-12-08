@@ -488,42 +488,74 @@ function AnimatedOwlInner({
 
       case "happy":
         startIdleLayers({ bobAmp: 6, wingAmp: 6 });
+        // Squash → stretch → settle
         scale.value = withSequence(
-          withTiming(1.08, { duration: 220 }),
-          withTiming(1, { duration: 220 }),
+          withTiming(1.16, { duration: 90 }),
+          withTiming(0.9, { duration: 110 }),
+          withTiming(1.1, { duration: 140 }),
+          withTiming(1, { duration: 180 }),
         );
-        glow.value = withTiming(0.22, { duration: 280 });
+        bob.value = withSequence(
+          withTiming(-14, { duration: 140 }),
+          withTiming(0, { duration: 220, easing: Easing.out(Easing.cubic) }),
+          withRepeat(
+            withTiming(6, {
+              duration: bobDur,
+              easing: Easing.inOut(Easing.sin),
+            }),
+            -1,
+            true,
+          ),
+        );
+        glow.value = withTiming(0.28, { duration: 280 });
         break;
 
       case "excited":
       case "celebrating":
         startIdleLayers({ bobAmp: 8, breatheAmp: 1.05, wingAmp: 8 });
         scale.value = withSequence(
-          withTiming(1.12, { duration: 220 }),
-          withTiming(1, { duration: 200 }),
+          withTiming(0.86, { duration: 100 }),
+          withTiming(1.18, { duration: 160 }),
+          withTiming(0.96, { duration: 120 }),
           withRepeat(
             withSequence(
-              withTiming(1.07, { duration: 260 }),
-              withTiming(1, { duration: 260 }),
+              withTiming(1.1, { duration: 220 }),
+              withTiming(1, { duration: 220 }),
             ),
-            mood === "celebrating" ? 4 : 2,
+            mood === "celebrating" ? 5 : 3,
             false,
+          ),
+        );
+        bob.value = withSequence(
+          withTiming(-22, {
+            duration: 180,
+            easing: Easing.out(Easing.cubic),
+          }),
+          withTiming(0, { duration: 240 }),
+          withRepeat(
+            withTiming(8, {
+              duration: 900,
+              easing: Easing.inOut(Easing.sin),
+            }),
+            -1,
+            true,
           ),
         );
         tilt.value = withSequence(
-          withTiming(-12, { duration: 160 }),
-          withTiming(12, { duration: 160 }),
-          withTiming(0, { duration: 180 }),
+          withTiming(-14, { duration: 140 }),
+          withTiming(14, { duration: 140 }),
+          withTiming(-8, { duration: 120 }),
+          withTiming(0, { duration: 160 }),
           withRepeat(
             withSequence(
-              withTiming(-6, { duration: 280 }),
-              withTiming(6, { duration: 280 }),
+              withTiming(-7, { duration: 260 }),
+              withTiming(7, { duration: 260 }),
             ),
-            2,
+            3,
             false,
           ),
         );
-        glow.value = withTiming(0.32, { duration: 240 });
+        glow.value = withTiming(0.42, { duration: 240 });
         break;
 
       case "welcoming":

@@ -16,11 +16,11 @@ export default function PlannerScreen() {
   const { completeTask, reopenTask } = usePlannerMutations();
 
   return (
-    <Screen scroll>
+    <Screen scroll tone="night">
       <Text
         className="mb-1 mt-4"
         style={{
-          color: colors.mistyBlue,
+          color: colors.hudMuted,
           fontFamily: fonts.bodySemibold,
           fontSize: 13,
           letterSpacing: 1.2,
@@ -32,7 +32,7 @@ export default function PlannerScreen() {
       <Text
         className="mb-5"
         style={{
-          color: colors.deepCharcoalPlum,
+          color: colors.hudText,
           fontFamily: fonts.brand,
           fontSize: 34,
         }}
@@ -82,11 +82,15 @@ export default function PlannerScreen() {
 
       <View
         className="mb-4 rounded-3xl p-4"
-        style={{ backgroundColor: colors.softSand }}
+        style={{
+          backgroundColor: colors.nightGlass,
+          borderWidth: 1,
+          borderColor: colors.nightBorder,
+        }}
       >
         <Text
           style={{
-            color: colors.deepCharcoalPlum,
+            color: colors.hudMuted,
             fontFamily: fonts.bodyMedium,
             fontSize: 14,
           }}
@@ -99,7 +103,7 @@ export default function PlannerScreen() {
       <Text
         className="mb-3"
         style={{
-          color: colors.deepCharcoalPlum,
+          color: colors.hudText,
           fontFamily: fonts.heading,
           fontSize: 20,
         }}

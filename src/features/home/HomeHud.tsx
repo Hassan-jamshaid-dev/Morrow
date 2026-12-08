@@ -1,10 +1,15 @@
-import { ProgressBar, PressableScale } from "@/components/ui";
+import { PressableScale } from "@/components/ui";
+import { useAchievements } from "@/features/achievements/hooks";
+import { CountUpText } from "@/features/home/CountUpText";
+import { HexLevelBadge } from "@/features/home/HexLevelBadge";
+import { SpringXpBar } from "@/features/home/SpringXpBar";
 import { levelProgress } from "@/features/progress/levels";
 import { usePlayerProgress } from "@/features/progress/hooks";
-import { useAchievements } from "@/features/achievements/hooks";
 import { colors, fonts, radii, shadows } from "@/theme";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
 export function HomeHud() {
   const router = useRouter();
@@ -17,7 +22,8 @@ export function HomeHud() {
   const bar = levelProgress(totalXp, level);
 
   return (
-    <View
+    <Animated.View
+      entering={FadeInDown.duration(520).springify().damping(16)}
       style={{
         flexDirection: "row",
         alignItems: "center",
@@ -25,59 +31,31 @@ export function HomeHud() {
         gap: 10,
       }}
     >
-      <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <View
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: 16,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: colors.nightPanelSolid,
-            borderWidth: 2,
-            borderColor: colors.gold,
-            ...shadows.goldGlow,
-          }}
-        >
-          <Text
-            style={{
-              color: colors.goldSoft,
-              fontFamily: fonts.bodySemibold,
-              fontSize: 11,
-              letterSpacing: 0.4,
-            }}
-          >
-            Lv.
-          </Text>
-          <Text
-            style={{
-              color: colors.hudText,
-              fontFamily: fonts.heading,
-              fontSize: 16,
-              marginTop: -2,
-            }}
-          >
-            {level}
-          </Text>
-        </View>
+      <View
+        style={{
+          flex: 1,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 10,
+        }}
+      >
+        <HexLevelBadge level={level} size={54} />
 
-        <View style={{ flex: 1 }}>
-          <ProgressBar
-            progress={bar.ratio}
-            color={colors.xpFill}
-            trackColor={colors.xpTrack}
-            height={12}
-          />
+        <View style={{ flex: 1, paddingTop: 2 }}>
           <Text
             style={{
-              marginTop: 4,
               color: colors.hudMuted,
               fontFamily: fonts.bodyMedium,
               fontSize: 11,
+              marginBottom: 4,
+              textShadowColor: "rgba(0,0,0,0.45)",
+              textShadowOffset: { width: 0, height: 1 },
+              textShadowRadius: 3,
             }}
           >
             {bar.intoLevel} / {bar.needed} XP
           </Text>
+          <SpringXpBar progress={bar.ratio} height={12} />
         </View>
       </View>
 
@@ -86,25 +64,39 @@ export function HomeHud() {
           style={{
             flexDirection: "row",
             alignItems: "center",
-            gap: 6,
+            gap: 7,
             paddingHorizontal: 12,
             paddingVertical: 8,
             borderRadius: radii.pill,
-            backgroundColor: colors.nightGlass,
-            borderWidth: 1,
-            borderColor: colors.nightBorder,
+            backgroundColor: "rgba(20, 14, 40, 0.55)",
+            borderWidth: 1.5,
+            borderColor: "rgba(232, 197, 106, 0.55)",
+            ...shadows.goldGlow,
           }}
         >
-          <Text style={{ fontSize: 14 }}>🪙</Text>
-          <Text
+          <View
+            style={{
+              width: 22,
+              height: 22,
+              borderRadius: 11,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: colors.gold,
+              borderWidth: 1,
+              borderColor: colors.goldSoft,
+            }}
+          >
+            <Ionicons name="paw" size={12} color={colors.nightDeep} />
+          </View>
+          <CountUpText
+            value={coins}
             style={{
               color: colors.goldSoft,
               fontFamily: fonts.bodySemibold,
-              fontSize: 14,
+              fontSize: 15,
+              minWidth: 28,
             }}
-          >
-            {coins}
-          </Text>
+          />
         </View>
 
         <PressableScale
@@ -116,12 +108,12 @@ export function HomeHud() {
             borderRadius: 14,
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: colors.nightGlass,
+            backgroundColor: "rgba(20, 14, 40, 0.55)",
             borderWidth: 1,
-            borderColor: colors.nightBorder,
+            borderColor: "rgba(232, 197, 106, 0.35)",
           }}
         >
-          <Text style={{ fontSize: 16 }}>🏆</Text>
+          <Ionicons name="trophy" size={18} color={colors.gold} />
           {unlockedCount > 0 ? (
             <View
               style={{
@@ -150,6 +142,6 @@ export function HomeHud() {
           ) : null}
         </PressableScale>
       </View>
-    </View>
+    </Animated.View>
   );
 }

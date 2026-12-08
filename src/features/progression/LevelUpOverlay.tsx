@@ -1,177 +1,483 @@
-import { Button } from "@/components/ui";
-import { AnimatedOwl } from "@/features/companion/components/AnimatedOwl";
-import { useEquippedCosmetics } from "@/features/companion/hooks";
+import { HomeHud } from "@/features/home/HomeHud";
+import { SparkleField } from "@/features/world/SparkleField";
 import { colors, fonts, radii, shadows, useReducedMotion } from "@/theme";
-import { Modal, Text, View } from "react-native";
-import Animated, { FadeIn, ZoomIn } from "react-native-reanimated";
+import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { useEffect, useState } from "react";
+import {
+  Image,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import Animated, {
+  Easing,
+  FadeInDown,
+  FadeInUp,
+  ZoomIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { ProgressionEvent } from "./types";
+
+const levelBg = require("../../../assets/world/level-up-plate.jpg");
+const owlHero = require("../../../assets/world/owl-levelup.png");
 
 type LevelUpOverlayProps = {
   event: ProgressionEvent;
   onDismiss: () => void;
 };
 
+type Stage = "pillar" | "leap" | "title" | "rewards" | "continue";
+
+/**
+ * Multi-stage level-up ceremony matching mockup 3:
+ * pillar glow → owl leap → Level Up! + star → rewards → Continue.
+ */
 export function LevelUpOverlay({ event, onDismiss }: LevelUpOverlayProps) {
   const reduced = useReducedMotion();
-  const { companion, outfit } = useEquippedCosmetics();
+  const insets = useSafeAreaInsets();
+  const { width: winW, height: winH } = useWindowDimensions();
   const level = event.level ?? (event.previousLevel ?? 1) + 1;
+
+  const [stage, setStage] = useState<Stage>(reduced ? "continue" : "pillar");
+
+  const pillar = useSharedValue(0);
+  const owlY = useSharedValue(40);
+  const owlScale = useSharedValue(0.86);
+  const owlSpin = useSharedValue(0);
+  const starPulse = useSharedValue(0.9);
+  const ring = useSharedValue(0);
+
+  useEffect(() => {
+    if (reduced) {
+      pillar.value = 1;
+      owlY.value = 0;
+      owlScale.value = 1;
+      starPulse.value = 1;
+      return;
+    }
+
+    // Stage timeline — stage updates only via timers (not sync setState in effect)
+    pillar.value = withTiming(1, {
+      duration: 700,
+      easing: Easing.out(Easing.cubic),
+    });
+
+    const t1 = setTimeout(() => {
+      setStage("leap");
+      owlY.value = withSpring(-18, { damping: 9, stiffness: 120 });
+      owlScale.value = withSequence(
+        withTiming(0.9, { duration: 120 }),
+        withSpring(1.08, { damping: 8, stiffness: 160 }),
+        withSpring(1, { damping: 10, stiffness: 140 }),
+      );
+      owlSpin.value = withSequence(
+        withTiming(-6, { duration: 140 }),
+        withTiming(6, { duration: 160 }),
+        withSpring(0, { damping: 10, stiffness: 140 }),
+      );
+      ring.value = withRepeat(
+        withTiming(1, {
+          duration: 2400,
+          easing: Easing.linear,
+        }),
+        -1,
+        false,
+      );
+    }, 520);
+
+    const t2 = setTimeout(() => {
+      setStage("title");
+      starPulse.value = withRepeat(
+        withSequence(
+          withTiming(1.08, {
+            duration: 700,
+            easing: Easing.inOut(Easing.sin),
+          }),
+          withTiming(0.94, {
+            duration: 700,
+            easing: Easing.inOut(Easing.sin),
+          }),
+        ),
+        -1,
+        false,
+      );
+    }, 980);
+
+    const t3 = setTimeout(() => setStage("rewards"), 1500);
+    const t4 = setTimeout(() => setStage("continue"), 2100);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      clearTimeout(t4);
+    };
+  }, [owlScale, owlSpin, owlY, pillar, reduced, ring, starPulse]);
+
+  const pillarStyle = useAnimatedStyle(() => ({
+    opacity: pillar.value * 0.85,
+    transform: [{ scaleY: 0.7 + pillar.value * 0.35 }],
+  }));
+
+  const owlStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: owlY.value },
+      { scale: owlScale.value },
+      { rotate: `${owlSpin.value}deg` },
+    ],
+  }));
+
+  const starStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: starPulse.value }],
+  }));
+
+  const ringStyle = useAnimatedStyle(() => ({
+    opacity: 0.35 + (1 - Math.abs(ring.value - 0.5) * 2) * 0.35,
+    transform: [
+      { rotate: `${ring.value * 360}deg` },
+      { scale: 0.9 + ring.value * 0.15 },
+    ],
+  }));
+
+  const showTitle = stage !== "pillar";
+  const showRewards = stage === "rewards" || stage === "continue";
+  const showContinue = stage === "continue";
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onDismiss}>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: "rgba(12, 8, 28, 0.72)",
-          alignItems: "center",
-          justifyContent: "center",
-          paddingHorizontal: 24,
-        }}
-      >
+      <View style={{ flex: 1, backgroundColor: colors.nightDeep }}>
+        <Image
+          source={levelBg}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
+
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: "rgba(10, 6, 28, 0.22)" },
+          ]}
+        />
+
+        <SparkleField mode="ambient" count={16} seed={91} />
+        <SparkleField
+          mode="pillar"
+          active={stage !== "pillar" || reduced}
+          count={20}
+          seed={level + 3}
+        />
+
+        {/* Light pillar */}
         <Animated.View
-          entering={reduced ? undefined : FadeIn.duration(280)}
-          style={{
-            width: "100%",
-            maxWidth: 360,
-            borderRadius: radii.xl,
-            paddingHorizontal: 22,
-            paddingVertical: 28,
-            backgroundColor: colors.nightPanelSolid,
-            borderWidth: 1,
-            borderColor: colors.nightBorder,
-            alignItems: "center",
-            ...shadows.goldGlow,
-          }}
+          pointerEvents="none"
+          style={[
+            {
+              position: "absolute",
+              alignSelf: "center",
+              top: winH * 0.16,
+              width: winW * 0.42,
+              height: winH * 0.52,
+              borderRadius: winW,
+              overflow: "hidden",
+            },
+            pillarStyle,
+          ]}
         >
-          <Animated.Text
-            entering={reduced ? undefined : ZoomIn.duration(360)}
-            style={{
-              color: colors.goldSoft,
-              fontFamily: fonts.brand,
-              fontSize: 36,
-              textShadowColor: colors.gold,
-              textShadowOffset: { width: 0, height: 0 },
-              textShadowRadius: 12,
-            }}
-          >
-            Level Up!
-          </Animated.Text>
-
-          <View
-            style={{
-              marginTop: 14,
-              marginBottom: 8,
-              width: 72,
-              height: 72,
-              borderRadius: 36,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: "rgba(232, 197, 106, 0.2)",
-              borderWidth: 2,
-              borderColor: colors.gold,
-              ...shadows.goldGlow,
-            }}
-          >
-            <Text
-              style={{
-                color: colors.goldSoft,
-                fontFamily: fonts.bodySemibold,
-                fontSize: 12,
-              }}
-            >
-              Lv.
-            </Text>
-            <Text
-              style={{
-                color: colors.hudText,
-                fontFamily: fonts.heading,
-                fontSize: 22,
-                marginTop: -2,
-              }}
-            >
-              {level}
-            </Text>
-          </View>
-
-          <AnimatedOwl
-            state="celebrating"
-            evolutionStage={companion?.evolution_stage ?? "hatchling"}
-            outfitColor={outfit?.accent_color ?? colors.dreamLavender}
-            companionVariant={companion?.companion_id ?? "owl"}
-            size={120}
-            showCaption={false}
-          />
-
-          <View
-            style={{
-              marginTop: 18,
-              width: "100%",
-              borderRadius: radii.lg,
-              paddingVertical: 14,
-              paddingHorizontal: 16,
-              backgroundColor: colors.nightGlass,
-              borderWidth: 1,
-              borderColor: colors.nightBorder,
-            }}
-          >
-            <Text
-              style={{
-                color: colors.hudText,
-                fontFamily: fonts.bodySemibold,
-                fontSize: 14,
-                textAlign: "center",
-                marginBottom: 10,
-              }}
-            >
-              ✨ Rewards ✨
-            </Text>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-evenly",
-              }}
-            >
-              <View style={{ alignItems: "center" }}>
-                <Text style={{ fontSize: 22 }}>🪙</Text>
-                <Text
-                  style={{
-                    marginTop: 4,
-                    color: colors.goldSoft,
-                    fontFamily: fonts.bodySemibold,
-                    fontSize: 16,
-                  }}
-                >
-                  +{event.coinsAwarded || 0}
-                </Text>
-              </View>
-              <View style={{ alignItems: "center" }}>
-                <Text style={{ fontSize: 22 }}>💎</Text>
-                <Text
-                  style={{
-                    marginTop: 4,
-                    color: colors.xpFill,
-                    fontFamily: fonts.bodySemibold,
-                    fontSize: 16,
-                  }}
-                >
-                  +{event.xpAwarded || 0} XP
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          <Button
-            title="Continue ›"
-            variant="warm"
-            onPress={onDismiss}
-            style={{
-              marginTop: 20,
-              width: "100%",
-              borderRadius: radii.pill,
-              backgroundColor: colors.ctaPeach,
-            }}
+          <LinearGradient
+            colors={[
+              "rgba(255, 236, 180, 0)",
+              "rgba(255, 220, 140, 0.35)",
+              "rgba(255, 244, 210, 0.55)",
+              "rgba(255, 220, 140, 0.25)",
+              "rgba(255, 236, 180, 0)",
+            ]}
+            style={{ flex: 1 }}
           />
         </Animated.View>
+
+        <View
+          pointerEvents="box-none"
+          style={{
+            flex: 1,
+            paddingTop: insets.top + 8,
+            paddingBottom: insets.bottom + 18,
+            paddingHorizontal: 18,
+          }}
+        >
+          <HomeHud />
+
+          <View
+            style={{
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
+              paddingBottom: 24,
+            }}
+          >
+            {showTitle ? (
+              <Animated.Text
+                entering={
+                  reduced
+                    ? undefined
+                    : ZoomIn.duration(520).springify().damping(12)
+                }
+                style={{
+                  color: colors.goldSoft,
+                  fontFamily: fonts.brand,
+                  fontSize: 42,
+                  textAlign: "center",
+                  textShadowColor: colors.gold,
+                  textShadowOffset: { width: 0, height: 0 },
+                  textShadowRadius: 18,
+                  marginBottom: 8,
+                }}
+              >
+                Level Up!
+              </Animated.Text>
+            ) : null}
+
+            {showTitle ? (
+              <Animated.View style={[{ marginBottom: 6 }, starStyle]}>
+                <View
+                  style={{
+                    width: 86,
+                    height: 86,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Animated.View
+                    style={[
+                      {
+                        position: "absolute",
+                        width: 110,
+                        height: 110,
+                        borderRadius: 55,
+                        borderWidth: 2,
+                        borderColor: "rgba(232, 197, 106, 0.35)",
+                      },
+                      ringStyle,
+                    ]}
+                  />
+                  <Ionicons
+                    name="star"
+                    size={86}
+                    color={colors.gold}
+                    style={{
+                      textShadowColor: colors.goldSoft,
+                      textShadowRadius: 16,
+                    }}
+                  />
+                  <View
+                    style={{
+                      position: "absolute",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: colors.nightDeep,
+                        fontFamily: fonts.bodySemibold,
+                        fontSize: 11,
+                      }}
+                    >
+                      Lv.
+                    </Text>
+                    <Text
+                      style={{
+                        color: colors.nightDeep,
+                        fontFamily: fonts.heading,
+                        fontSize: 20,
+                        marginTop: -2,
+                      }}
+                    >
+                      {level}
+                    </Text>
+                  </View>
+                </View>
+              </Animated.View>
+            ) : (
+              <View style={{ height: 20 }} />
+            )}
+
+            <Animated.View style={owlStyle}>
+              <Image
+                source={owlHero}
+                style={{
+                  width: Math.min(winW * 0.78, 320),
+                  height: Math.min(winH * 0.34, 280),
+                }}
+                resizeMode="contain"
+              />
+            </Animated.View>
+
+            {showRewards ? (
+              <Animated.View
+                entering={
+                  reduced ? undefined : FadeInUp.duration(480).springify()
+                }
+                style={{
+                  marginTop: 10,
+                  width: "100%",
+                  maxWidth: 360,
+                  borderRadius: radii.xl,
+                  paddingVertical: 16,
+                  paddingHorizontal: 18,
+                  backgroundColor: "rgba(16, 10, 32, 0.72)",
+                  borderWidth: 1,
+                  borderColor: "rgba(232, 197, 106, 0.28)",
+                  ...shadows.lift,
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 8,
+                    marginBottom: 12,
+                  }}
+                >
+                  <Ionicons name="sparkles" size={14} color={colors.goldSoft} />
+                  <Text
+                    style={{
+                      color: colors.goldSoft,
+                      fontFamily: fonts.heading,
+                      fontSize: 18,
+                    }}
+                  >
+                    Rewards
+                  </Text>
+                  <Ionicons name="sparkles" size={14} color={colors.goldSoft} />
+                </View>
+
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-evenly",
+                  }}
+                >
+                  <View style={{ alignItems: "center", gap: 6 }}>
+                    <View
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 22,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: colors.gold,
+                        ...shadows.goldGlow,
+                      }}
+                    >
+                      <Ionicons
+                        name="paw"
+                        size={20}
+                        color={colors.nightDeep}
+                      />
+                    </View>
+                    <Text
+                      style={{
+                        color: colors.goldSoft,
+                        fontFamily: fonts.bodySemibold,
+                        fontSize: 18,
+                      }}
+                    >
+                      +{event.coinsAwarded || 0}
+                    </Text>
+                  </View>
+
+                  <View style={{ alignItems: "center", gap: 6 }}>
+                    <View
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 14,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        backgroundColor: "rgba(196, 176, 232, 0.28)",
+                        borderWidth: 1,
+                        borderColor: colors.xpFill,
+                      }}
+                    >
+                      <Ionicons name="diamond" size={20} color={colors.xpFill} />
+                    </View>
+                    <Text
+                      style={{
+                        color: colors.xpFill,
+                        fontFamily: fonts.bodySemibold,
+                        fontSize: 18,
+                      }}
+                    >
+                      +{event.xpAwarded || 0} XP
+                    </Text>
+                  </View>
+                </View>
+              </Animated.View>
+            ) : null}
+
+            {showContinue ? (
+              <Animated.View
+                entering={
+                  reduced
+                    ? undefined
+                    : FadeInDown.duration(420).delay(80).springify()
+                }
+                style={{ marginTop: 18, width: "100%", maxWidth: 360 }}
+              >
+                <Pressable
+                  onPress={onDismiss}
+                  accessibilityRole="button"
+                  accessibilityLabel="Continue"
+                >
+                  <LinearGradient
+                    colors={["#F3D0B0", colors.ctaPeach, "#D4926A"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{
+                      borderRadius: radii.pill,
+                      paddingVertical: 16,
+                      paddingHorizontal: 22,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      ...shadows.goldGlow,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: colors.nightDeep,
+                        fontFamily: fonts.heading,
+                        fontSize: 18,
+                      }}
+                    >
+                      Continue
+                    </Text>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={18}
+                      color={colors.nightDeep}
+                    />
+                  </LinearGradient>
+                </Pressable>
+              </Animated.View>
+            ) : null}
+          </View>
+        </View>
+
       </View>
     </Modal>
   );

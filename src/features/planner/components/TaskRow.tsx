@@ -45,7 +45,9 @@ export function TaskRow({ task, onPress, onToggleComplete }: TaskRowProps) {
         borderRadius: radii.md,
         paddingHorizontal: 16,
         paddingVertical: 12,
-        backgroundColor: colors.softSand,
+        backgroundColor: colors.nightGlass,
+        borderWidth: 1,
+        borderColor: colors.nightBorder,
       }}
     >
       <PressableScale
@@ -75,7 +77,7 @@ export function TaskRow({ task, onPress, onToggleComplete }: TaskRowProps) {
       <View style={{ flex: 1 }}>
         <Text
           style={{
-            color: colors.deepCharcoalPlum,
+            color: colors.hudText,
             fontFamily: fonts.bodySemibold,
             fontSize: 16,
             textDecorationLine: done ? "line-through" : "none",
@@ -114,7 +116,7 @@ export function TaskRow({ task, onPress, onToggleComplete }: TaskRowProps) {
           {task.due_at ? (
             <Text
               style={{
-                color: colors.mistyBlue,
+                color: colors.hudMuted,
                 fontFamily: fonts.body,
                 fontSize: 12,
               }}
