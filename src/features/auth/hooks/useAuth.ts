@@ -1,3 +1,5 @@
+import { isAuthBypassSession } from "@/lib/api/client";
+
 import { useAuthStore } from "../store";
 
 export function useAuth() {
@@ -5,6 +7,7 @@ export function useAuth() {
   const user = useAuthStore((s) => s.user);
   const isLoading = useAuthStore((s) => s.isLoading);
   const isInitialized = useAuthStore((s) => s.isInitialized);
+  const isBypass = isAuthBypassSession(session);
 
   return {
     session,
@@ -12,5 +15,6 @@ export function useAuth() {
     isLoading,
     isInitialized,
     isSignedIn: Boolean(session),
+    isBypass,
   };
 }

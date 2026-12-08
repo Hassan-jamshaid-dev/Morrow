@@ -1,4 +1,11 @@
-export { api, apiFetch, http } from "./client";
+export {
+  api,
+  apiFetch,
+  AUTH_BYPASS_TOKEN,
+  AUTH_BYPASS_USER_ID,
+  http,
+  isAuthBypassSession,
+} from "./client";
 export type { ApiSession, ApiUser } from "./client";
 export type {
   Achievement,

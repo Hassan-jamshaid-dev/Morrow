@@ -20,6 +20,14 @@ type AuthListener = (event: string, session: ApiSession | null) => void;
 
 const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
 const SESSION_KEY = "morrow.api.session";
+/** Local-only marker so route guards treat the user as signed in without a real JWT. */
+export const AUTH_BYPASS_TOKEN = "bypass-test";
+export const AUTH_BYPASS_USER_ID = "bypass-test-user";
+
+export function isAuthBypassSession(value: ApiSession | null | undefined): boolean {
+  return value?.access_token === AUTH_BYPASS_TOKEN;
+}
+
 let session: ApiSession | null = null;
 const listeners = new Set<AuthListener>();
 
@@ -73,7 +81,8 @@ export async function apiFetch<T>(
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-  if (init.auth !== false && session?.access_token) {
+  const bypass = isAuthBypassSession(session);
+  if (init.auth !== false && session?.access_token && !bypass) {
     headers.set("Authorization", `Bearer ${session.access_token}`);
   }
 
@@ -81,6 +90,7 @@ export async function apiFetch<T>(
   if (
     response.status === 401
     && init.auth !== false
+    && !bypass
     && session?.refresh_token
     && path !== "/api/auth/refresh"
   ) {
@@ -339,6 +349,19 @@ export const api = {
     async signOut(): Promise<{ error: Error | null }> {
       await setSession(null, "SIGNED_OUT");
       return { error: null };
+    },
+    /** Dev/test only: enter the app without calling the backend. */
+    async enterBypass(): Promise<{ session: ApiSession; user: ApiUser }> {
+      const data: ApiSession = {
+        access_token: AUTH_BYPASS_TOKEN,
+        token_type: "bearer",
+        user: {
+          id: AUTH_BYPASS_USER_ID,
+          email: "bypass@test.local",
+        },
+      };
+      await setSession(data, "SIGNED_IN");
+      return { session: data, user: data.user };
     },
     resetPasswordForEmail: (email: string, _options?: unknown) =>
       wrapped(() => apiFetch("/api/auth/password/forgot", {

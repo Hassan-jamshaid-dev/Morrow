@@ -1,5 +1,5 @@
 import { Button, Screen, TextField } from "@/components/ui";
-import { signInWithEmail } from "@/features/auth/api";
+import { bypassSignIn, signInWithEmail } from "@/features/auth/api";
 import { colors, fonts } from "@/theme";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
@@ -10,6 +10,7 @@ export default function SignInScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [bypassLoading, setBypassLoading] = useState(false);
 
   async function handleSignIn() {
     if (!email.trim() || !password) {
@@ -27,6 +28,19 @@ export default function SignInScreen() {
     }
 
     router.replace("/");
+  }
+
+  async function handleBypassSignIn() {
+    setBypassLoading(true);
+    try {
+      await bypassSignIn();
+      router.replace("/(tabs)");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not bypass sign in.";
+      Alert.alert("Bypass failed", message);
+    } finally {
+      setBypassLoading(false);
+    }
   }
 
   return (
@@ -96,6 +110,21 @@ export default function SignInScreen() {
       </Link>
 
       <Button title="Sign in" onPress={handleSignIn} loading={loading} />
+
+      <Button
+        title="by-pass sign in(test)"
+        variant="warm"
+        onPress={handleBypassSignIn}
+        loading={bypassLoading}
+        disabled={loading}
+        style={{
+          marginTop: 28,
+          minHeight: 64,
+          paddingVertical: 22,
+          borderWidth: 2,
+          borderColor: colors.deepCharcoalPlum,
+        }}
+      />
 
       <View className="mt-6 flex-row justify-center gap-1">
         <Text

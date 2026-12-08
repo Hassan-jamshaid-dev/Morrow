@@ -18,6 +18,11 @@ export async function signOut() {
   return api.auth.signOut();
 }
 
+/** Local test helper — skips real authentication and marks onboarding complete via mock profile. */
+export async function bypassSignIn() {
+  return api.auth.enterBypass();
+}
+
 export async function requestPasswordReset(email: string) {
   return api.auth.resetPasswordForEmail(email.trim(), {
     redirectTo: "morrow://reset-password",

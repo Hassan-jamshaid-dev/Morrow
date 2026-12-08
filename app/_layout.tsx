@@ -24,7 +24,7 @@ import { ActivityIndicator, View } from "react-native";
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function AuthGate({ children }: { children: React.ReactNode }) {
-  const { isSignedIn, isInitialized } = useAuth();
+  const { isSignedIn, isInitialized, isBypass } = useAuth();
   const { data: profile, isLoading: profileLoading, isFetching } = useProfile();
   const segments = useSegments();
   const router = useRouter();
@@ -42,9 +42,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (profileLoading || isFetching) return;
+    if (!isBypass && (profileLoading || isFetching)) return;
 
-    const onboardingDone = profile?.onboarding_completed === true;
+    const onboardingDone = isBypass || profile?.onboarding_completed === true;
 
     if (!onboardingDone && !inOnboardingGroup) {
       router.replace("/(onboarding)");
@@ -55,6 +55,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
       router.replace("/(tabs)");
     }
   }, [
+    isBypass,
     isFetching,
     isInitialized,
     isSignedIn,
@@ -64,7 +65,7 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     segments,
   ]);
 
-  if (!isInitialized || (isSignedIn && profileLoading)) {
+  if (!isInitialized || (isSignedIn && !isBypass && profileLoading)) {
     return (
       <View
         className="flex-1 items-center justify-center"

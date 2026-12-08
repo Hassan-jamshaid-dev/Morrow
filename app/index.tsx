@@ -6,10 +6,10 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useProfile } from "@/features/profile/hooks";
 
 export default function Index() {
-  const { isSignedIn, isInitialized } = useAuth();
+  const { isSignedIn, isInitialized, isBypass } = useAuth();
   const { data: profile, isLoading } = useProfile();
 
-  if (!isInitialized || (isSignedIn && isLoading)) {
+  if (!isInitialized || (isSignedIn && !isBypass && isLoading)) {
     return (
       <View
         className="flex-1 items-center justify-center"
@@ -24,7 +24,7 @@ export default function Index() {
     return <Redirect href="/(auth)/sign-in" />;
   }
 
-  if (profile?.onboarding_completed !== true) {
+  if (!isBypass && profile?.onboarding_completed !== true) {
     return <Redirect href="/(onboarding)" />;
   }
 
