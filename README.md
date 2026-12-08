@@ -576,9 +576,9 @@ More DX detail: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 | Detail | Value |
 | --- | --- |
 | Triggers | `workflow_dispatch`; pushes to `main` / `development` |
-| Flow | Node 20 → JDK 17 → Android SDK → `npm ci` → `expo prebuild` → `assembleDebug` |
-| Artifact | **`morrow-android-apk`** (`morrow-android.apk`) |
-| Signing | **Ephemeral debug keystore** — sideload / QA only, **not** Play Store production |
+| Flow | Node 20 → JDK 17 → Android SDK → `npm ci` → `expo prebuild` → `assembleRelease` |
+| Artifact | **`morrow-android-apk`** (`morrow-android.apk`) — JS bundle embedded (no Metro) |
+| Signing | **Debug keystore** (Expo default) — public sideload release, **not** Play-signed |
 
 Set repository variable `EXPO_PUBLIC_API_URL` to your HTTPS API (secret fallback accepted). If unset, CI embeds `https://api.example.invalid` so a missing URL fails loudly instead of shipping localhost.
 

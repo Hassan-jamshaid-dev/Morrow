@@ -53,7 +53,7 @@ Workflow: [`.github/workflows/android-apk.yml`](../.github/workflows/android-apk
 | Java | Temurin 17 |
 | Install | `npm ci --legacy-peer-deps` when lockfile present |
 | Native | `npx expo prebuild --platform android` |
-| Build | `./gradlew assembleDebug` |
+| Build | `./gradlew assembleRelease` (embeds JS bundle; no Metro required) |
 | Artifact | **`morrow-android-apk`** → `morrow-android.apk` |
 | Retention | 14 days |
 
@@ -70,7 +70,9 @@ Download: GitHub → Actions → **Android APK** → artifact **morrow-android-a
 
 ### Signing honesty
 
-CI runs **`assembleDebug`**. The APK is signed with an **ephemeral debug keystore**. It is suitable for sideload / QA, **not** for Play Store production release. Production signing / Play upload is **not** automated in this repository yet.
+CI runs **`assembleRelease`** so the JS bundle is packaged into the APK (standalone install — no Metro). Expo’s generated Gradle project signs that release with the **debug keystore** by default. That is fine for public sideload / QA, **not** for Play Store. Documented honestly as a **sideload release**, not Play-signed. Production upload-key signing is **not** automated in this repository yet.
+
+Older tag **`v0.1.0-debug`** was `assembleDebug` (Metro-only) and is superseded by the sideload release tags.
 
 `android/` is generated (Continuous Native Generation) and gitignored; CI prebuilds it every run.
 
@@ -83,8 +85,8 @@ CI runs **`assembleDebug`**. The APK is signed with an **ephemeral debug keystor
 ```bash
 npx expo prebuild --platform android
 cd android
-.\gradlew.bat assembleDebug    # Windows
-# ./gradlew assembleDebug      # macOS/Linux
+.\gradlew.bat assembleRelease    # Windows — standalone APK
+# ./gradlew assembleRelease      # macOS/Linux
 ```
 
 Built APKs and `/dist-apk/` are gitignored.

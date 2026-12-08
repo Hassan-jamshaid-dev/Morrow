@@ -67,6 +67,7 @@ jobs:
         run: |
           if [ -z "$URL" ]; then URL="https://api.example.invalid"; fi
           echo "EXPO_PUBLIC_API_URL=$URL" >> "$GITHUB_ENV"
+          echo "::notice::EXPO_PUBLIC_API_URL=$URL (placeholder until production API is wired)"
         env:
           URL: ${{ vars.EXPO_PUBLIC_API_URL || secrets.EXPO_PUBLIC_API_URL }}
 
@@ -76,17 +77,33 @@ jobs:
           EXPO_NO_DOTENV: "1"
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Gradle assembleDebug
+      # assembleRelease embeds the JS bundle. Expo's generated release buildType
+      # uses signingConfigs.debug by default — fine for public sideload, NOT Play Store.
+      - name: Gradle assembleRelease
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          echo "::notice::Sideload release APK (debug-keystore signed). Not Play-signed."
 
       - name: Collect APK
         run: |
-          APK=$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "Expected release APK missing at $APK; searching outputs..."
+            find android/app/build/outputs/apk -type f -name "*.apk" -print || true
+            exit 1
+          fi
           echo "APK=$APK"
-          test -n "$APK"
           cp "$APK" morrow-android.apk
           ls -lh morrow-android.apk
+          # Confirm the Metro-free JS bundle is packaged inside the APK.
+          if ! unzip -l morrow-android.apk | grep -E 'assets/index\.android\.bundle'; then
+            echo "::error::JS bundle not found inside APK — would still require Metro"
+            unzip -l morrow-android.apk | head -n 80
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
