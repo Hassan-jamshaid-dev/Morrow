@@ -108,12 +108,12 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <AuthGate>
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: colors.warmIvory },
+            contentStyle: { backgroundColor: colors.nightDeep },
             headerTitleStyle: { fontFamily: fonts.heading },
           }}
         >

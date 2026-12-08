@@ -1,49 +1,72 @@
-import { TextField } from "@/components/ui";
+import { AnimatedOwl } from "@/features/companion/components/AnimatedOwl";
 import { ChoiceChip } from "@/features/onboarding/components/ChoiceChip";
 import { OnboardingShell } from "@/features/onboarding/components/OnboardingShell";
 import {
-  ACADEMIC_GOAL_OPTIONS,
-  ROUTINE_OPTIONS,
-  WELLBEING_GOAL_OPTIONS,
+  INTEREST_OPTIONS,
+  PACE_OPTIONS,
+  type InterestId,
 } from "@/features/onboarding/options";
 import { useOnboardingStore } from "@/features/onboarding/store";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { completeOnboarding } from "@/features/profile/api";
+import { useProfile } from "@/features/profile/hooks";
 import { AnalyticsEvents } from "@/lib/analytics";
-import { colors, fonts } from "@/theme";
+import { colors, fonts, radii } from "@/theme";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Alert, Pressable, Switch, Text, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Alert, Pressable, Text, View } from "react-native";
+
+function resolveDisplayName(
+  profileName: string | null | undefined,
+  email: string | null | undefined,
+) {
+  const fromProfile = profileName?.trim();
+  if (fromProfile) return fromProfile;
+  const local = email?.split("@")[0]?.trim();
+  if (local) return local;
+  return "Friend";
+}
 
 export default function OnboardingScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const { data: profile } = useProfile();
   const [loading, setLoading] = useState(false);
 
   const step = useOnboardingStore((s) => s.step);
-  const displayName = useOnboardingStore((s) => s.displayName);
-  const academicGoals = useOnboardingStore((s) => s.academicGoals);
-  const wellbeingGoals = useOnboardingStore((s) => s.wellbeingGoals);
-  const preferredRoutine = useOnboardingStore((s) => s.preferredRoutine);
+  const interests = useOnboardingStore((s) => s.interests);
+  const pace = useOnboardingStore((s) => s.pace);
   const notificationPreferences = useOnboardingStore(
     (s) => s.notificationPreferences,
   );
   const next = useOnboardingStore((s) => s.next);
   const back = useOnboardingStore((s) => s.back);
-  const setDisplayName = useOnboardingStore((s) => s.setDisplayName);
-  const toggleAcademicGoal = useOnboardingStore((s) => s.toggleAcademicGoal);
-  const toggleWellbeingGoal = useOnboardingStore((s) => s.toggleWellbeingGoal);
-  const setPreferredRoutine = useOnboardingStore((s) => s.setPreferredRoutine);
-  const setNotificationPreference = useOnboardingStore(
-    (s) => s.setNotificationPreference,
-  );
+  const toggleInterest = useOnboardingStore((s) => s.toggleInterest);
+  const setPace = useOnboardingStore((s) => s.setPace);
   const reset = useOnboardingStore((s) => s.reset);
 
+  const displayName = useMemo(
+    () => resolveDisplayName(profile?.display_name, user?.email),
+    [profile?.display_name, user?.email],
+  );
+
   async function finishOnboarding() {
-    if (!displayName.trim()) {
-      Alert.alert("Name needed", "Pick a display name before finishing.");
+    if (!pace) {
+      Alert.alert("Pick a pace", "Choose how much you want to take on.");
       return;
     }
+
+    const academicGoals = INTEREST_OPTIONS.filter(
+      (option) =>
+        option.bucket === "academic" && interests.includes(option.id),
+    ).map((option) => option.label);
+
+    const wellbeingGoals = INTEREST_OPTIONS.filter(
+      (option) =>
+        option.bucket === "wellbeing" && interests.includes(option.id),
+    ).map((option) => option.label);
 
     setLoading(true);
     try {
@@ -51,7 +74,7 @@ export default function OnboardingScreen() {
         displayName,
         academicGoals,
         wellbeingGoals,
-        preferredRoutine: preferredRoutine || "flexible",
+        preferredRoutine: pace,
         notificationPreferences,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
@@ -73,24 +96,38 @@ export default function OnboardingScreen() {
       <OnboardingShell
         step={step}
         title="Welcome to Morrow"
-        subtitle="A calm companion for school days — soft progress, gentle routines, and a little owl by your side."
+        subtitle="A little progress, every day."
         onNext={next}
-        nextLabel="Begin"
+        nextLabel="Get Started"
+        hero={
+          <AnimatedOwl
+            state="welcoming"
+            size={132}
+            showCaption={false}
+            outfitColor={colors.dreamLavender}
+          />
+        }
       >
         <View
-          className="rounded-3xl p-5"
-          style={{ backgroundColor: colors.softSand }}
+          style={{
+            borderRadius: radii.xl,
+            padding: 18,
+            backgroundColor: colors.nightGlass,
+            borderWidth: 1,
+            borderColor: colors.nightBorder,
+          }}
         >
           <Text
             style={{
-              color: colors.deepCharcoalPlum,
+              color: colors.hudMuted,
               fontFamily: fonts.body,
-              fontSize: 16,
-              lineHeight: 24,
+              fontSize: 15,
+              lineHeight: 22,
+              textAlign: "center",
             }}
           >
-            This short tour helps Morrow feel like yours. No quizzes, no
-            pressure — just a few preferences so Home starts friendly.
+            Meet your owl companion and grow a cozy world alongside school,
+            habits, and gentle wellbeing.
           </Text>
         </View>
       </OnboardingShell>
@@ -101,35 +138,21 @@ export default function OnboardingScreen() {
     return (
       <OnboardingShell
         step={step}
-        title="Your privacy matters"
-        subtitle="Morrow is built for students. We keep explanations clear and age-appropriate."
+        title="What do you want to work on?"
+        subtitle="Pick as many as you like — you can change them later."
         onNext={next}
         onBack={back}
-        nextLabel="I understand"
+        nextDisabled={interests.length === 0}
+        nextLabel="Continue"
       >
-        <View className="gap-3">
-          {[
-            "You control what you share inside the app.",
-            "We do not ask for a mental-health intake or clinical screening.",
-            "Private notes and wellbeing entries stay yours — never used for XP.",
-            "You can change notification choices later in Profile.",
-          ].map((item) => (
-            <View
-              key={item}
-              className="rounded-2xl p-4"
-              style={{ backgroundColor: colors.softSand }}
-            >
-              <Text
-                style={{
-                  color: colors.deepCharcoalPlum,
-                  fontFamily: fonts.body,
-                  fontSize: 15,
-                  lineHeight: 22,
-                }}
-              >
-                {item}
-              </Text>
-            </View>
+        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+          {INTEREST_OPTIONS.map((option) => (
+            <ChoiceChip
+              key={option.id}
+              label={option.label}
+              selected={interests.includes(option.id as InterestId)}
+              onPress={() => toggleInterest(option.id)}
+            />
           ))}
         </View>
       </OnboardingShell>
@@ -140,97 +163,35 @@ export default function OnboardingScreen() {
     return (
       <OnboardingShell
         step={step}
-        title="What should we call you?"
-        subtitle="A first name or nickname is perfect."
+        title="How much do you want to take on?"
+        subtitle="Choose a daily pace that feels kind, not heavy."
         onNext={next}
         onBack={back}
-        nextDisabled={!displayName.trim()}
+        nextDisabled={!pace}
+        nextLabel="Continue"
       >
-        <TextField
-          label="Display name"
-          value={displayName}
-          onChangeText={setDisplayName}
-          placeholder="e.g. Avery"
-          autoCapitalize="words"
-          maxLength={40}
-        />
-      </OnboardingShell>
-    );
-  }
-
-  if (step === 3) {
-    return (
-      <OnboardingShell
-        step={step}
-        title="Academic goals"
-        subtitle="Pick any that feel true right now. You can change them later."
-        onNext={next}
-        onBack={back}
-      >
-        <View className="flex-row flex-wrap">
-          {ACADEMIC_GOAL_OPTIONS.map((goal) => (
-            <ChoiceChip
-              key={goal}
-              label={goal}
-              selected={academicGoals.includes(goal)}
-              onPress={() => toggleAcademicGoal(goal)}
-            />
-          ))}
-        </View>
-      </OnboardingShell>
-    );
-  }
-
-  if (step === 4) {
-    return (
-      <OnboardingShell
-        step={step}
-        title="Wellbeing goals"
-        subtitle="Soft intentions only — not a diagnosis checklist."
-        onNext={next}
-        onBack={back}
-      >
-        <View className="flex-row flex-wrap">
-          {WELLBEING_GOAL_OPTIONS.map((goal) => (
-            <ChoiceChip
-              key={goal}
-              label={goal}
-              selected={wellbeingGoals.includes(goal)}
-              onPress={() => toggleWellbeingGoal(goal)}
-            />
-          ))}
-        </View>
-      </OnboardingShell>
-    );
-  }
-
-  if (step === 5) {
-    return (
-      <OnboardingShell
-        step={step}
-        title="Preferred routine"
-        subtitle="When do you like checking in with your day?"
-        onNext={next}
-        onBack={back}
-        nextDisabled={!preferredRoutine}
-      >
-        <View className="gap-3">
-          {ROUTINE_OPTIONS.map((option) => {
-            const selected = preferredRoutine === option.id;
+        <View style={{ gap: 12 }}>
+          {PACE_OPTIONS.map((option) => {
+            const selected = pace === option.id;
             return (
               <Pressable
                 key={option.id}
-                onPress={() => setPreferredRoutine(option.id)}
-                className="rounded-3xl p-4"
+                onPress={() => setPace(option.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
                 style={{
+                  borderRadius: radii.xl,
+                  padding: 16,
                   backgroundColor: selected
                     ? colors.dreamLavender
-                    : colors.softSand,
+                    : colors.nightGlass,
+                  borderWidth: 1,
+                  borderColor: selected ? colors.goldSoft : colors.nightBorder,
                 }}
               >
                 <Text
                   style={{
-                    color: selected ? colors.warmIvory : colors.deepCharcoalPlum,
+                    color: selected ? colors.nightDeep : colors.hudText,
                     fontFamily: fonts.bodySemibold,
                     fontSize: 17,
                   }}
@@ -238,12 +199,13 @@ export default function OnboardingScreen() {
                   {option.title}
                 </Text>
                 <Text
-                  className="mt-1"
                   style={{
-                    color: selected ? colors.warmIvory : colors.deepCharcoalPlum,
+                    marginTop: 4,
+                    color: selected ? colors.nightDeep : colors.hudMuted,
                     fontFamily: fonts.body,
                     fontSize: 14,
-                    opacity: selected ? 0.9 : 0.75,
+                    lineHeight: 20,
+                    opacity: selected ? 0.9 : 1,
                   }}
                 >
                   {option.description}
@@ -256,94 +218,45 @@ export default function OnboardingScreen() {
     );
   }
 
-  if (step === 6) {
-    return (
-      <OnboardingShell
-        step={step}
-        title="Notifications"
-        subtitle="Optional reminders with calm, neutral copy. Turn anything off anytime."
-        onNext={next}
-        onBack={back}
-      >
-        {(
-          [
-            ["reminders", "Task & habit reminders"],
-            ["dailyDigest", "Gentle daily digest"],
-            ["companionNudges", "Companion check-ins"],
-          ] as const
-        ).map(([key, label]) => (
-          <View
-            key={key}
-            className="mb-3 flex-row items-center justify-between rounded-2xl px-4 py-3"
-            style={{ backgroundColor: colors.softSand }}
-          >
-            <Text
-              style={{
-                color: colors.deepCharcoalPlum,
-                fontFamily: fonts.bodyMedium,
-                fontSize: 15,
-                flex: 1,
-                paddingRight: 12,
-              }}
-            >
-              {label}
-            </Text>
-            <Switch
-              value={notificationPreferences[key]}
-              onValueChange={(value) => setNotificationPreference(key, value)}
-              trackColor={{
-                false: colors.softSand,
-                true: colors.sage,
-              }}
-              thumbColor={colors.warmIvory}
-            />
-          </View>
-        ))}
-      </OnboardingShell>
-    );
-  }
-
   return (
     <OnboardingShell
       step={step}
-      title="Meet your owl"
-      subtitle="A quiet companion for the road ahead — growth, not grind."
+      title="Your world is waiting."
+      subtitle="Step into Morrow — your owl is ready when you are."
       onNext={finishOnboarding}
       onBack={back}
-      nextLabel="Enter Home"
+      nextLabel="Enter Morrow"
       loading={loading}
+      hero={
+        <AnimatedOwl
+          state="celebrating"
+          size={140}
+          showCaption={false}
+          outfitColor={colors.dreamLavender}
+        />
+      }
     >
       <View
-        className="items-center rounded-3xl px-6 py-10"
-        style={{ backgroundColor: colors.softSand }}
+        style={{
+          borderRadius: radii.xl,
+          padding: 18,
+          backgroundColor: colors.nightGlass,
+          borderWidth: 1,
+          borderColor: colors.nightBorder,
+          alignItems: "center",
+        }}
       >
-        <View
-          className="mb-4 h-28 w-28 items-center justify-center rounded-full"
-          style={{ backgroundColor: colors.dreamLavender }}
-        >
-          <Text style={{ fontSize: 48 }}>🦉</Text>
-        </View>
         <Text
           style={{
-            color: colors.deepCharcoalPlum,
-            fontFamily: fonts.heading,
-            fontSize: 22,
-          }}
-        >
-          Hatchling stage
-        </Text>
-        <Text
-          className="mt-2 text-center"
-          style={{
-            color: colors.deepCharcoalPlum,
+            color: colors.hudMuted,
             fontFamily: fonts.body,
             fontSize: 15,
             lineHeight: 22,
-            opacity: 0.8,
+            textAlign: "center",
           }}
         >
-          Your owl starts small and grows with steady habits. Cosmetics and
-          worlds arrive in later chapters — for now, say hello.
+          Preferences are saved. No goals created yet — you set the pace from
+          Home.
         </Text>
       </View>
     </OnboardingShell>

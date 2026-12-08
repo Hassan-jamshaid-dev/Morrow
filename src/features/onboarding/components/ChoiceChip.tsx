@@ -1,4 +1,4 @@
-import { colors, fonts } from "@/theme";
+import { colors, fonts, radii, shadows } from "@/theme";
 import { Pressable, Text } from "react-native";
 
 type ChoiceChipProps = {
@@ -11,16 +11,25 @@ export function ChoiceChip({ label, selected, onPress }: ChoiceChipProps) {
   return (
     <Pressable
       onPress={onPress}
-      className="mb-2 mr-2 rounded-full px-4 py-2.5"
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
       style={{
-        backgroundColor: selected ? colors.dreamLavender : colors.softSand,
+        marginBottom: 10,
+        marginRight: 10,
+        borderRadius: radii.pill,
+        paddingHorizontal: 18,
+        paddingVertical: 12,
+        backgroundColor: selected ? colors.dreamLavender : colors.nightGlass,
+        borderWidth: 1,
+        borderColor: selected ? colors.goldSoft : colors.nightBorder,
+        ...(selected ? shadows.glow : null),
       }}
     >
       <Text
         style={{
-          color: selected ? colors.warmIvory : colors.deepCharcoalPlum,
+          color: selected ? colors.nightDeep : colors.hudText,
           fontFamily: fonts.bodyMedium,
-          fontSize: 14,
+          fontSize: 15,
         }}
       >
         {label}

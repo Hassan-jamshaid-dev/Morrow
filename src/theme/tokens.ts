@@ -24,7 +24,7 @@ export const radii = {
   pill: 999,
 } as const;
 
-/** Soft, cozy elevation — never neon glow */
+/** Soft elevation — light surfaces + night-game HUD glow */
 export const shadows = {
   soft: {
     shadowColor: colors.deepCharcoalPlum,
@@ -39,6 +39,20 @@ export const shadows = {
     shadowOpacity: 0.1,
     shadowRadius: 18,
     elevation: 4,
+  },
+  glow: {
+    shadowColor: colors.dreamLavender,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    elevation: 6,
+  },
+  goldGlow: {
+    shadowColor: colors.gold,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.55,
+    shadowRadius: 18,
+    elevation: 8,
   },
 } as const;
 

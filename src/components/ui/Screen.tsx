@@ -7,15 +7,21 @@ type ScreenProps = ViewProps & {
   children: ReactNode;
   scroll?: boolean;
   padded?: boolean;
+  /** Light ivory for secondary tabs; night for immersive surfaces */
+  tone?: "light" | "night";
 };
 
 export function Screen({
   children,
   scroll = false,
   padded = true,
+  tone = "light",
   style,
   ...rest
 }: ScreenProps) {
+  const backgroundColor =
+    tone === "night" ? colors.nightDeep : colors.warmIvory;
+
   const content = (
     <View
       className={padded ? "flex-1 px-6 py-4" : "flex-1"}
@@ -29,13 +35,13 @@ export function Screen({
   return (
     <SafeAreaView
       className="flex-1"
-      style={{ backgroundColor: colors.warmIvory }}
+      style={{ backgroundColor }}
       edges={["top", "left", "right"]}
     >
       {scroll ? (
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: 28 }}
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: 96 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           removeClippedSubviews

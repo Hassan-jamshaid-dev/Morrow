@@ -32,6 +32,8 @@ export const useCelebrationBus = create<CelebrationState>((set) => ({
       owlState: event.owlState,
       burstActive: showBurst,
     });
+    // Level-up waits for explicit dismiss via LevelUpOverlay.
+    if (event.leveledUp) return;
     const hold =
       event.tier === "major" ? 4200 : event.tier === "interface" ? 2800 : 1600;
     clearTimer = setTimeout(() => {
@@ -48,6 +50,11 @@ export const useCelebrationBus = create<CelebrationState>((set) => ({
     }, hold);
   },
   clearBurst: () => set({ burstActive: false }),
-  clearEvent: () => set({ event: null, burstActive: false }),
+  clearEvent: () =>
+    set({
+      event: null,
+      burstActive: false,
+      owlState: "happy",
+    }),
   setOwlState: (owlState) => set({ owlState }),
 }));

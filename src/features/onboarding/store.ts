@@ -1,5 +1,7 @@
 import { create } from "zustand";
 
+import type { InterestId, PaceId } from "./options";
+
 export type NotificationPreferences = {
   reminders: boolean;
   dailyDigest: boolean;
@@ -8,22 +10,14 @@ export type NotificationPreferences = {
 
 type OnboardingState = {
   step: number;
-  displayName: string;
-  academicGoals: string[];
-  wellbeingGoals: string[];
-  preferredRoutine: string;
+  interests: InterestId[];
+  pace: PaceId | "";
   notificationPreferences: NotificationPreferences;
   setStep: (step: number) => void;
   next: () => void;
   back: () => void;
-  setDisplayName: (displayName: string) => void;
-  toggleAcademicGoal: (goal: string) => void;
-  toggleWellbeingGoal: (goal: string) => void;
-  setPreferredRoutine: (preferredRoutine: string) => void;
-  setNotificationPreference: (
-    key: keyof NotificationPreferences,
-    value: boolean,
-  ) => void;
+  toggleInterest: (interest: InterestId) => void;
+  setPace: (pace: PaceId) => void;
   reset: () => void;
 };
 
@@ -33,14 +27,12 @@ const initialNotifications: NotificationPreferences = {
   companionNudges: true,
 };
 
-export const ONBOARDING_STEP_COUNT = 8;
+export const ONBOARDING_STEP_COUNT = 4;
 
 export const useOnboardingStore = create<OnboardingState>((set) => ({
   step: 0,
-  displayName: "",
-  academicGoals: [],
-  wellbeingGoals: [],
-  preferredRoutine: "",
+  interests: [],
+  pace: "",
   notificationPreferences: initialNotifications,
   setStep: (step) => set({ step }),
   next: () =>
@@ -48,34 +40,18 @@ export const useOnboardingStore = create<OnboardingState>((set) => ({
       step: Math.min(state.step + 1, ONBOARDING_STEP_COUNT - 1),
     })),
   back: () => set((state) => ({ step: Math.max(state.step - 1, 0) })),
-  setDisplayName: (displayName) => set({ displayName }),
-  toggleAcademicGoal: (goal) =>
+  toggleInterest: (interest) =>
     set((state) => ({
-      academicGoals: state.academicGoals.includes(goal)
-        ? state.academicGoals.filter((item) => item !== goal)
-        : [...state.academicGoals, goal],
+      interests: state.interests.includes(interest)
+        ? state.interests.filter((item) => item !== interest)
+        : [...state.interests, interest],
     })),
-  toggleWellbeingGoal: (goal) =>
-    set((state) => ({
-      wellbeingGoals: state.wellbeingGoals.includes(goal)
-        ? state.wellbeingGoals.filter((item) => item !== goal)
-        : [...state.wellbeingGoals, goal],
-    })),
-  setPreferredRoutine: (preferredRoutine) => set({ preferredRoutine }),
-  setNotificationPreference: (key, value) =>
-    set((state) => ({
-      notificationPreferences: {
-        ...state.notificationPreferences,
-        [key]: value,
-      },
-    })),
+  setPace: (pace) => set({ pace }),
   reset: () =>
     set({
       step: 0,
-      displayName: "",
-      academicGoals: [],
-      wellbeingGoals: [],
-      preferredRoutine: "",
+      interests: [],
+      pace: "",
       notificationPreferences: initialNotifications,
     }),
 }));

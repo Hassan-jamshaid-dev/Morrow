@@ -1,6 +1,7 @@
 import { colors, fonts } from "@/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { Platform } from "react-native";
 
 export default function TabsLayout() {
   return (
@@ -8,14 +9,25 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.dreamLavender,
-        tabBarInactiveTintColor: `${colors.deepCharcoalPlum}99`,
+        tabBarInactiveTintColor: colors.hudMuted,
         tabBarStyle: {
-          backgroundColor: colors.warmIvory,
-          borderTopColor: colors.softSand,
-          borderTopWidth: 1,
+          position: "absolute",
+          left: 12,
+          right: 12,
+          bottom: Platform.OS === "android" ? 10 : 18,
           height: 64,
           paddingBottom: 8,
-          paddingTop: 6,
+          paddingTop: 8,
+          borderRadius: 22,
+          backgroundColor: colors.nightGlass,
+          borderTopWidth: 0,
+          borderWidth: 1,
+          borderColor: colors.nightBorder,
+          elevation: 8,
+          shadowColor: colors.nightDeep,
+          shadowOpacity: 0.35,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: 6 },
         },
         tabBarLabelStyle: {
           fontFamily: fonts.bodyMedium,
