@@ -4,7 +4,7 @@ Thanks for helping with Morrow. Keep changes grounded in the existing Expo + Fas
 
 ## Before you start
 
-1. Read the root [`README.md`](README.md) and [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
+1. Read the root [`README.md`](README.md) and [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). Also skim [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/API.md`](docs/API.md), and [`docs/SECURITY.md`](docs/SECURITY.md) when touching those areas.
 2. For Expo / React Native work, follow [`AGENTS.md`](AGENTS.md) (SDK 58 docs over training memory).
 3. Do not commit secrets (`.env`, keys, credentials). Use the `.env.example` files.
 

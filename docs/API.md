@@ -6,7 +6,7 @@ When the server is running locally:
 
 | Resource | URL |
 | --- | --- |
-| Health | `GET /health` |
+| Health | `GET /health` → `{ "status": "ok" }` |
 | Swagger UI | `/docs` |
 | ReDoc | `/redoc` |
 | OpenAPI schema | `/openapi.json` |
@@ -14,6 +14,12 @@ When the server is running locally:
 Authenticated business routes sit under `/api` and expect `Authorization: Bearer <access_token>` unless noted. Treat the live `/docs` UI as the source of truth for the running process.
 
 ## Mounted routers
+
+Routers included in `create_app()`:
+
+`auth`, `rewards`, `habits`, `focus`, `shop`, `goals`, `planner`, `ai`.
+
+---
 
 ### Auth — `/api/auth`
 
@@ -24,9 +30,19 @@ Authenticated business routes sit under `/api` and expect `Authorization: Bearer
 | POST | `/refresh` | Refresh token → token pair |
 | GET | `/me` | Profile + progress + companion |
 | POST | `/onboarding` | Complete onboarding fields |
-| DELETE | `/account` | Delete user (cascade) |
+| DELETE | `/account` | Delete user (DB cascade) |
 
 Not mounted (client screens still exist): password forgot/reset, email verify resend.
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"student@example.com","password":"choose-a-long-password"}'
+```
+
+Response shape: `{ "access_token", "refresh_token", "token_type": "bearer" }` (see `TokenPair` schema).
+
+---
 
 ### Habits — `/api/habits`
 
@@ -40,6 +56,15 @@ Not mounted (client screens still exist): password forgot/reset, email verify re
 
 Difficulty awards: easy **10 XP / 5 coins**, medium **20 / 10**, hard **35 / 15**.
 
+```bash
+curl -s -X POST "http://127.0.0.1:8000/api/habits/$HABIT_ID/complete" \
+  -H "Authorization: Bearer $ACCESS" \
+  -H "Content-Type: application/json" \
+  -d '{"completion_date":"2026-05-08","idempotency_key":"habit:'"$HABIT_ID"':2026-05-08"}'
+```
+
+---
+
 ### Goals — `/api/goals`
 
 | Method | Path | Notes |
@@ -49,6 +74,8 @@ Difficulty awards: easy **10 XP / 5 coins**, medium **20 / 10**, hard **35 / 15*
 | PATCH | `/{goal_id}` | Update |
 | DELETE | `/{goal_id}` | Delete |
 | POST | `/{goal_id}/complete` | Idempotent completion (**25 XP / 10 coins**) |
+
+---
 
 ### Focus — `/api/focus`
 
@@ -61,17 +88,30 @@ Difficulty awards: easy **10 XP / 5 coins**, medium **20 / 10**, hard **35 / 15*
 | POST | `/{session_id}/finish` | Finish + reward (under 60s → 0) |
 | POST | `/{session_id}/cancel` | Cancel |
 
+Focus XP/coins: `min(minutes, 120)` XP and `min(minutes // 2, 60)` coins from effective elapsed seconds.
+
+---
+
 ### Shop — `/api/shop`
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/items` | Catalog |
-| GET | `/inventory` | Owned items |
+| GET | `/items` | Catalog (public read; no auth required in router) |
+| GET | `/inventory` | Owned items (auth) |
 | POST | `/purchase` | Spend coins (earn-only; no IAP) |
 | POST | `/equip` | Equip item on companion |
-| POST | `/unequip/{slot}` | Clear slot |
+| POST | `/unequip/{slot}` | Clear slot (`background` vs outfit) |
 
 Seed prices (coins): hat 100, scarf 150, glasses 200, outfit 300, room background 400, special environment 700.
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/shop/purchase \
+  -H "Authorization: Bearer $ACCESS" \
+  -H "Content-Type: application/json" \
+  -d '{"item_id":"basic_hat"}'
+```
+
+---
 
 ### Planner
 
@@ -79,18 +119,24 @@ Seed prices (coins): hat 100, scarf 150, glasses 200, outfit 300, room backgroun
 | --- | --- | --- |
 | GET/POST | `/api/subjects` | Subject list / create |
 | GET/POST | `/api/tasks` | Task list / create |
-| PATCH | `/api/tasks/{task_id}` | Update (completion may award **15 XP / 5 coins**) |
+| PATCH | `/api/tasks/{task_id}` | Update (status → completed may award **15 XP / 5 coins**) |
 | DELETE | `/api/tasks/{task_id}` | Delete |
+
+---
 
 ### Rewards — `/api/rewards`
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| POST | `/award` | Privileged activity award with idempotency |
+| POST | `/award` | Authenticated activity award with idempotency; body supplies `activity_type`, `xp`, `coins`, `idempotency_key` |
+
+Prefer domain routers for product awards. See [SECURITY.md](SECURITY.md) for trust notes on this endpoint.
+
+---
 
 ### AI — `/api/ai`
 
-Requires `OPENAI_API_KEY` for live model responses. Per-user rate limit: 20/min. These routes award **0 XP / 0 coins**.
+Requires `OPENAI_API_KEY` for live model responses (else 503). Per-user rate limit: **20 / minute**. These routes award **0 XP / 0 coins**.
 
 | Method | Path | Notes |
 | --- | --- | --- |
@@ -98,6 +144,15 @@ Requires `OPENAI_API_KEY` for live model responses. Per-user rate limit: 20/min.
 | POST | `/habit-suggestions` | Habit ideas (`requires_approval`) |
 | POST | `/study-plan` | Draft study plan (`requires_approval`) |
 | POST | `/reflection-prompt` | Gentle reflection prompt |
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/ai/companion-chat \
+  -H "Authorization: Bearer $ACCESS" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Help me plan a short study block"}'
+```
+
+---
 
 ## Client adapters vs server
 
@@ -112,3 +167,5 @@ The Expo client (`src/lib/api/client.ts`) maps REST resources and legacy-style R
 - Password forgot/reset and email verify
 
 Port those surfaces with new routers + Alembic revisions; do not resurrect `docs/archive/postgres-migrations/` as runtime schema.
+
+Related: [ARCHITECTURE.md](ARCHITECTURE.md) · [DATABASE.md](DATABASE.md) · [SECURITY.md](SECURITY.md)
