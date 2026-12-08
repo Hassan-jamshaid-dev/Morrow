@@ -1,4 +1,5 @@
-import { colors, fonts, shadows } from "@/theme";
+import { colors, fonts, shadows, useReducedMotion } from "@/theme";
+import { useEffect } from "react";
 import { Text, View } from "react-native";
 import Animated, {
   Easing,
@@ -7,8 +8,6 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import { useEffect } from "react";
-import { useReducedMotion } from "@/theme";
 
 type HexLevelBadgeProps = {
   level: number;

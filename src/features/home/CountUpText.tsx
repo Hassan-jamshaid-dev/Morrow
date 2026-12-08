@@ -1,5 +1,5 @@
 import { useReducedMotion } from "@/theme";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text, type StyleProp, type TextStyle } from "react-native";
 
 type CountUpTextProps = {
@@ -16,32 +16,39 @@ export function CountUpText({
 }: CountUpTextProps) {
   const reduced = useReducedMotion();
   const [shown, setShown] = useState(value);
+  const shownRef = useRef(value);
 
   useEffect(() => {
     if (reduced) {
-      setShown(value);
-      return;
+      // Defer so we never sync-set during effect body (lint + React Compiler).
+      const id = requestAnimationFrame(() => {
+        shownRef.current = value;
+        setShown(value);
+      });
+      return () => cancelAnimationFrame(id);
     }
-    const start = shown;
+
+    const start = shownRef.current;
     const delta = value - start;
     if (delta === 0) return;
+
     const startedAt = Date.now();
     let frame = 0;
     const tick = () => {
       const t = Math.min(1, (Date.now() - startedAt) / durationMs);
       const eased = 1 - Math.pow(1 - t, 3);
-      setShown(Math.round(start + delta * eased));
+      const next = Math.round(start + delta * eased);
+      shownRef.current = next;
+      setShown(next);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-    // intentionally only re-run when target value changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [durationMs, reduced, value]);
 
   return (
     <Text style={style} accessibilityLabel={`${value}`}>
-      {shown}
+      {reduced ? value : shown}
     </Text>
   );
 }
