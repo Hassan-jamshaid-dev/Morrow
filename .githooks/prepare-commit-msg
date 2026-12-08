@@ -1,0 +1,6 @@
+#!/bin/sh
+# Force every commit message to the project-required subject and strip Cursor co-author trailers.
+MSG_FILE="$1"
+
+# Always enforce the canonical one-line message (no Co-authored-by / Cursor trailers).
+printf '%s\n' 'morrow ur fluffy owl' > "$MSG_FILE"

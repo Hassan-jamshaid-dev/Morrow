@@ -1,0 +1,3 @@
+# Commit trailer scrubbing is enforced by .githooks (prepare-commit-msg / commit-msg).
+# Git attributes cannot rewrite commit metadata; keep hooks enabled via:
+#   git config core.hooksPath .githooks

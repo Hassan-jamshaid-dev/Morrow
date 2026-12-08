@@ -1,0 +1,10 @@
+#!/bin/sh
+# Defense in depth: rewrite messages that credit Cursor / deviate from required subject.
+MSG_FILE="$1"
+
+# Strip any Cursor-related trailers if a tool appended them after prepare-commit-msg,
+# then keep only the required subject line.
+tmp="${MSG_FILE}.tmp"
+grep -viE '^[[:space:]]*(Co-authored-by|Signed-off-by):.*([Cc]ursor|cursoragent|cursor\.com)' "$MSG_FILE" > "$tmp" 2>/dev/null || true
+printf '%s\n' 'morrow ur fluffy owl' > "$MSG_FILE"
+rm -f "$tmp"
