@@ -6,7 +6,7 @@ import { WORLD_LAYOUT } from "@/features/home/worldLayout";
 import { SparkleField } from "@/features/world/SparkleField";
 import { useHomePlacements, usePlacementMutations } from "@/features/world/placementHooks";
 import { colors, useReducedMotion } from "@/theme";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   Alert,
   Image,
@@ -25,7 +25,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-/** Plate has owl region softened so LivingWorldOwl sprite can breathe on top. */
+/**
+ * Plate = mockup world with owl nest softened so LivingWorldOwl can breathe
+ * without a double-image. HUD chrome is covered by live React overlays.
+ */
 const worldBg = require("../../../assets/world/home-night-plate.jpg");
 
 /**
@@ -38,14 +41,10 @@ export function WorldHomeScene() {
   const { width: winW, height: winH } = useWindowDimensions();
   const { data: placements = [] } = useHomePlacements();
   const { remove } = usePlacementMutations();
-  const [ready, setReady] = useState(false);
 
   const parallax = useSharedValue(0);
   const lantern = useSharedValue(0.55);
-
-  useEffect(() => {
-    setReady(true);
-  }, []);
+  const moon = useSharedValue(0.4);
 
   useEffect(() => {
     if (reduced) return;
@@ -65,7 +64,15 @@ export function WorldHomeScene() {
       -1,
       true,
     );
-  }, [lantern, parallax, reduced]);
+    moon.value = withRepeat(
+      withTiming(1, {
+        duration: 4800,
+        easing: Easing.inOut(Easing.sin),
+      }),
+      -1,
+      true,
+    );
+  }, [lantern, moon, parallax, reduced]);
 
   const worldMotion = useAnimatedStyle(() => ({
     transform: [
@@ -77,6 +84,11 @@ export function WorldHomeScene() {
 
   const lanternGlow = useAnimatedStyle(() => ({
     opacity: 0.18 + lantern.value * 0.22,
+  }));
+
+  const moonGlow = useAnimatedStyle(() => ({
+    opacity: 0.22 + moon.value * 0.28,
+    transform: [{ scale: 0.92 + moon.value * 0.1 }],
   }));
 
   // Cover-fit geometry so owl frame maps to on-screen pixels
@@ -115,14 +127,31 @@ export function WorldHomeScene() {
           {
             backgroundColor: "transparent",
             borderTopWidth: insets.top + 8,
-            borderTopColor: "rgba(12, 8, 28, 0.28)",
+            borderTopColor: "rgba(12, 8, 28, 0.22)",
             borderBottomWidth: 110,
-            borderBottomColor: "rgba(12, 8, 28, 0.35)",
+            borderBottomColor: "rgba(12, 8, 28, 0.32)",
           },
         ]}
       />
 
-      <SparkleField mode="ambient" count={22} seed={42} />
+      <SparkleField mode="ambient" count={26} seed={42} />
+
+      {/* Moon bloom (upper right) */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          {
+            position: "absolute",
+            right: winW * 0.06,
+            top: winH * 0.08,
+            width: 120,
+            height: 120,
+            borderRadius: 60,
+            backgroundColor: "rgba(230, 220, 255, 0.35)",
+          },
+          moonGlow,
+        ]}
+      />
 
       {/* Warm lantern bloom near treehouse (left mid) */}
       <Animated.View
@@ -142,20 +171,18 @@ export function WorldHomeScene() {
       />
 
       {/* Owl life layer aligned to cover-fit world coordinates */}
-      {ready ? (
-        <View
-          pointerEvents="box-none"
-          style={{
-            position: "absolute",
-            left: offsetX,
-            top: offsetY,
-            width: drawnW,
-            height: drawnH,
-          }}
-        >
-          <LivingWorldOwl sceneWidth={drawnW} sceneHeight={drawnH} />
-        </View>
-      ) : null}
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: "absolute",
+          left: offsetX,
+          top: offsetY,
+          width: drawnW,
+          height: drawnH,
+        }}
+      >
+        <LivingWorldOwl sceneWidth={drawnW} sceneHeight={drawnH} />
+      </View>
 
       {/* Nest decorations */}
       <View
