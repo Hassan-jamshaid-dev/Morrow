@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability -- Reanimated shared values are intentionally mutated */
 import { WORLD_LAYOUT } from "@/features/home/worldLayout";
 import { useCelebrationBus } from "@/features/progression/celebrationBus";
 import { SparkleField } from "@/features/world/SparkleField";
@@ -26,9 +27,6 @@ type LivingWorldOwlProps = {
 /**
  * Painted-owl life layer: soft breathe/bob/tilt, shadow pulse, chirp ticks,
  * tap squash-stretch + sparkle burst — sits on the mockup composition frame.
- *
- * Idle motion uses one SV set; tap / celebrate uses a separate SV set so
- * React Compiler immutability rules stay happy with Reanimated.
  */
 export function LivingWorldOwl({
   sceneWidth,
@@ -47,7 +45,6 @@ export function LivingWorldOwl({
   const chirp = useSharedValue(0);
   const glow = useSharedValue(0.2);
 
-  // Separate channel for tap / celebrate reactions
   const reactX = useSharedValue(1);
   const reactY = useSharedValue(1);
   const reactBob = useSharedValue(0);
@@ -141,59 +138,55 @@ export function LivingWorldOwl({
     );
   }, [bob, breathe, chirp, glow, reduced, shadow, tilt]);
 
-  const playTapReaction = useCallback(
-    (kind: "tap" | "celebrate" = "tap") => {
-      cancelAnimation(reactX);
-      cancelAnimation(reactY);
-      cancelAnimation(reactBob);
-      cancelAnimation(reactTilt);
+  const playTapReaction = useCallback((kind: "tap" | "celebrate" = "tap") => {
+    cancelAnimation(reactX);
+    cancelAnimation(reactY);
+    cancelAnimation(reactBob);
+    cancelAnimation(reactTilt);
 
-      if (kind === "celebrate") {
-        reactX.value = withSequence(
-          withTiming(1.12, { duration: 140 }),
-          withSpring(0.92, { damping: 6, stiffness: 180 }),
-          withSpring(1.08, { damping: 8, stiffness: 160 }),
-          withSpring(1, { damping: 10, stiffness: 140 }),
-        );
-        reactY.value = withSequence(
-          withTiming(0.88, { duration: 120 }),
-          withTiming(1.14, { duration: 160 }),
-          withSpring(1, { damping: 9, stiffness: 150 }),
-        );
-        reactBob.value = withSequence(
-          withTiming(-20, { duration: 180 }),
-          withSpring(0, { damping: 8, stiffness: 140 }),
-        );
-        return;
-      }
-
+    if (kind === "celebrate") {
       reactX.value = withSequence(
-        withTiming(1.18, { duration: 90, easing: Easing.out(Easing.quad) }),
-        withTiming(0.86, { duration: 110 }),
-        withSpring(1.1, { damping: 7, stiffness: 200 }),
-        withSpring(0.96, { damping: 8, stiffness: 170 }),
-        withSpring(1, { damping: 10, stiffness: 150 }),
+        withTiming(1.12, { duration: 140 }),
+        withSpring(0.92, { damping: 6, stiffness: 180 }),
+        withSpring(1.08, { damping: 8, stiffness: 160 }),
+        withSpring(1, { damping: 10, stiffness: 140 }),
       );
       reactY.value = withSequence(
-        withTiming(0.82, { duration: 90 }),
-        withTiming(1.18, { duration: 130 }),
-        withSpring(1, { damping: 9, stiffness: 160 }),
+        withTiming(0.88, { duration: 120 }),
+        withTiming(1.14, { duration: 160 }),
+        withSpring(1, { damping: 9, stiffness: 150 }),
       );
       reactBob.value = withSequence(
-        withTiming(-16, { duration: 160, easing: Easing.out(Easing.cubic) }),
+        withTiming(-20, { duration: 180 }),
         withSpring(0, { damping: 8, stiffness: 140 }),
       );
-      reactTilt.value = withSequence(
-        withTiming(-10, { duration: 120 }),
-        withTiming(10, { duration: 140 }),
-        withTiming(-6, { duration: 120 }),
-        withSpring(0, { damping: 10, stiffness: 120 }),
-      );
-    },
-    [reactBob, reactTilt, reactX, reactY],
-  );
+      return;
+    }
 
-  // Celebrate when progression bus says so — timers only (no sync setState / SV writes in effect)
+    reactX.value = withSequence(
+      withTiming(1.18, { duration: 90, easing: Easing.out(Easing.quad) }),
+      withTiming(0.86, { duration: 110 }),
+      withSpring(1.1, { damping: 7, stiffness: 200 }),
+      withSpring(0.96, { damping: 8, stiffness: 170 }),
+      withSpring(1, { damping: 10, stiffness: 150 }),
+    );
+    reactY.value = withSequence(
+      withTiming(0.82, { duration: 90 }),
+      withTiming(1.18, { duration: 130 }),
+      withSpring(1, { damping: 9, stiffness: 160 }),
+    );
+    reactBob.value = withSequence(
+      withTiming(-16, { duration: 160, easing: Easing.out(Easing.cubic) }),
+      withSpring(0, { damping: 8, stiffness: 140 }),
+    );
+    reactTilt.value = withSequence(
+      withTiming(-10, { duration: 120 }),
+      withTiming(10, { duration: 140 }),
+      withTiming(-6, { duration: 120 }),
+      withSpring(0, { damping: 10, stiffness: 120 }),
+    );
+  }, [reactBob, reactTilt, reactX, reactY]);
+
   useEffect(() => {
     if (reduced) return;
     if (
