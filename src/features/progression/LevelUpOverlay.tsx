@@ -29,7 +29,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { ProgressionEvent } from "./types";
 
-const levelBg = require("../../../assets/world/level-up-plate.jpg");
+/** Mockup plate keeps the world; ceremony UI is live/orchestrated on top. */
+const levelBg = require("../../../assets/world/level-up-mockup.jpg");
 const owlHero = require("../../../assets/world/owl-levelup.png");
 
 type LevelUpOverlayProps = {
@@ -49,81 +50,90 @@ export function LevelUpOverlay({ event, onDismiss }: LevelUpOverlayProps) {
   const { width: winW, height: winH } = useWindowDimensions();
   const level = event.level ?? (event.previousLevel ?? 1) + 1;
 
-  const [stage, setStage] = useState<Stage>(reduced ? "continue" : "pillar");
+  const [stage, setStage] = useState<Stage>("pillar");
 
-  const pillar = useSharedValue(0);
-  const owlY = useSharedValue(40);
-  const owlScale = useSharedValue(0.86);
+  const pillar = useSharedValue(reduced ? 1 : 0);
+  const owlY = useSharedValue(reduced ? 0 : 48);
+  const owlScale = useSharedValue(reduced ? 1 : 0.82);
   const owlSpin = useSharedValue(0);
-  const starPulse = useSharedValue(0.9);
+  const starPulse = useSharedValue(reduced ? 1 : 0.9);
   const ring = useSharedValue(0);
+  const groundGlow = useSharedValue(reduced ? 0.7 : 0);
 
   useEffect(() => {
     if (reduced) {
-      pillar.value = 1;
-      owlY.value = 0;
-      owlScale.value = 1;
-      starPulse.value = 1;
-      return;
+      const t = setTimeout(() => setStage("continue"), 0);
+      return () => clearTimeout(t);
     }
 
-    // Stage timeline — stage updates only via timers (not sync setState in effect)
-    pillar.value = withTiming(1, {
-      duration: 700,
-      easing: Easing.out(Easing.cubic),
-    });
+    // Multi-stage cinematic — all setState via timers
+    const t0 = setTimeout(() => {
+      pillar.value = withTiming(1, {
+        duration: 780,
+        easing: Easing.out(Easing.cubic),
+      });
+      groundGlow.value = withTiming(1, { duration: 900 });
+      setStage("pillar");
+    }, 40);
 
     const t1 = setTimeout(() => {
       setStage("leap");
-      owlY.value = withSpring(-18, { damping: 9, stiffness: 120 });
+      owlY.value = withSpring(-22, { damping: 8, stiffness: 110 });
       owlScale.value = withSequence(
-        withTiming(0.9, { duration: 120 }),
-        withSpring(1.08, { damping: 8, stiffness: 160 }),
+        withTiming(0.88, { duration: 110 }),
+        withSpring(1.12, { damping: 7, stiffness: 150 }),
         withSpring(1, { damping: 10, stiffness: 140 }),
       );
       owlSpin.value = withSequence(
-        withTiming(-6, { duration: 140 }),
-        withTiming(6, { duration: 160 }),
+        withTiming(-8, { duration: 140 }),
+        withTiming(8, { duration: 160 }),
         withSpring(0, { damping: 10, stiffness: 140 }),
       );
       ring.value = withRepeat(
-        withTiming(1, {
-          duration: 2400,
-          easing: Easing.linear,
-        }),
+        withTiming(1, { duration: 2600, easing: Easing.linear }),
         -1,
         false,
       );
-    }, 520);
+    }, 560);
 
     const t2 = setTimeout(() => {
       setStage("title");
       starPulse.value = withRepeat(
         withSequence(
-          withTiming(1.08, {
-            duration: 700,
+          withTiming(1.1, {
+            duration: 720,
             easing: Easing.inOut(Easing.sin),
           }),
           withTiming(0.94, {
-            duration: 700,
+            duration: 720,
             easing: Easing.inOut(Easing.sin),
           }),
         ),
         -1,
         false,
       );
-    }, 980);
+    }, 1050);
 
-    const t3 = setTimeout(() => setStage("rewards"), 1500);
-    const t4 = setTimeout(() => setStage("continue"), 2100);
+    const t3 = setTimeout(() => setStage("rewards"), 1650);
+    const t4 = setTimeout(() => setStage("continue"), 2280);
 
     return () => {
+      clearTimeout(t0);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
       clearTimeout(t4);
     };
-  }, [owlScale, owlSpin, owlY, pillar, reduced, ring, starPulse]);
+  }, [
+    groundGlow,
+    owlScale,
+    owlSpin,
+    owlY,
+    pillar,
+    reduced,
+    ring,
+    starPulse,
+  ]);
 
   const pillarStyle = useAnimatedStyle(() => ({
     opacity: pillar.value * 0.85,
@@ -150,7 +160,13 @@ export function LevelUpOverlay({ event, onDismiss }: LevelUpOverlayProps) {
     ],
   }));
 
-  const showTitle = stage !== "pillar";
+  const groundStyle = useAnimatedStyle(() => ({
+    opacity: groundGlow.value * 0.75,
+    transform: [{ scaleX: 0.7 + groundGlow.value * 0.45 }],
+  }));
+
+  const showTitle =
+    stage === "title" || stage === "rewards" || stage === "continue";
   const showRewards = stage === "rewards" || stage === "continue";
   const showContinue = stage === "continue";
 
@@ -167,16 +183,22 @@ export function LevelUpOverlay({ event, onDismiss }: LevelUpOverlayProps) {
           pointerEvents="none"
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: "rgba(10, 6, 28, 0.22)" },
+            { backgroundColor: "rgba(10, 6, 28, 0.18)" },
           ]}
         />
 
-        <SparkleField mode="ambient" count={16} seed={91} />
+        <SparkleField mode="ambient" count={18} seed={91} />
         <SparkleField
           mode="pillar"
           active={stage !== "pillar" || reduced}
-          count={20}
+          count={24}
           seed={level + 3}
+        />
+        <SparkleField
+          mode="burst"
+          active={showTitle}
+          count={14}
+          seed={level + 77}
         />
 
         {/* Light pillar */}
@@ -186,9 +208,9 @@ export function LevelUpOverlay({ event, onDismiss }: LevelUpOverlayProps) {
             {
               position: "absolute",
               alignSelf: "center",
-              top: winH * 0.16,
-              width: winW * 0.42,
-              height: winH * 0.52,
+              top: winH * 0.14,
+              width: winW * 0.46,
+              height: winH * 0.55,
               borderRadius: winW,
               overflow: "hidden",
             },
@@ -199,13 +221,30 @@ export function LevelUpOverlay({ event, onDismiss }: LevelUpOverlayProps) {
             colors={[
               "rgba(255, 236, 180, 0)",
               "rgba(255, 220, 140, 0.35)",
-              "rgba(255, 244, 210, 0.55)",
-              "rgba(255, 220, 140, 0.25)",
+              "rgba(255, 244, 210, 0.6)",
+              "rgba(255, 220, 140, 0.28)",
               "rgba(255, 236, 180, 0)",
             ]}
             style={{ flex: 1 }}
           />
         </Animated.View>
+
+        {/* Ground bloom under owl */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            {
+              position: "absolute",
+              alignSelf: "center",
+              top: winH * 0.58,
+              width: winW * 0.55,
+              height: 56,
+              borderRadius: 40,
+              backgroundColor: "rgba(255, 230, 160, 0.55)",
+            },
+            groundStyle,
+          ]}
+        />
 
         <View
           pointerEvents="box-none"

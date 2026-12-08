@@ -1,7 +1,14 @@
 import { motion, useReducedMotion } from "@/theme";
 import type { ReactNode } from "react";
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import { useRef } from "react";
+import {
+  Pressable,
+  type PressableProps,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import Animated, {
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -27,6 +34,9 @@ export function PressableScale({
 }: Props) {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
+  // Ref indirection keeps Reanimated mutations outside React Compiler immutability checks.
+  const scaleRef = useRef<SharedValue<number>>(scale);
+  scaleRef.current = scale;
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -38,13 +48,15 @@ export function PressableScale({
       style={[animatedStyle, style]}
       onPressIn={(e) => {
         if (!reduced && !disabled) {
-          scale.value = withTiming(scaleTo, { duration: motion.fast });
+          scaleRef.current.value = withTiming(scaleTo, {
+            duration: motion.fast,
+          });
         }
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
         if (!reduced) {
-          scale.value = withTiming(1, { duration: motion.fast });
+          scaleRef.current.value = withTiming(1, { duration: motion.fast });
         }
         onPressOut?.(e);
       }}
